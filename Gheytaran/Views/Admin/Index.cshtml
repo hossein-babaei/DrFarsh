@@ -1,0 +1,175 @@
+﻿@model AdminDashboardVM
+
+@{
+    ViewData["pageId"] = 1;
+    ViewData["Title"] = "مشاهده داشبورد";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+@section Scripts{
+    <script>
+        $(document).ready(function () { $.post('@Url.Action("GetSmsCredit")', {}, function (r) { $('#sms-credit').text(r); }, 'json'); });
+    </script>
+}
+<style>
+    .cursor {
+        cursor: default;
+    }
+
+    .uk-card.uk-border-rounded {
+        overflow: hidden
+    }
+
+    .uk-card-header {
+        padding: 15px 25px;
+    }
+
+        .uk-card-header h3 {
+            font-size: 20px;
+        }
+
+    .uk-card-body a {
+        color: inherit;
+    }
+</style>
+<ul class="uk-breadcrumb">
+    <li><a asp-action="Index" asp-controller="Admin">داشبورد</a></li>
+    <li><span>مشاهده داشبورد</span></li>
+</ul>
+<div class="uk-grid-medium uk-child-width-1-1 uk-child-width-1-2@m uk-grid-match" uk-grid>
+    <div>
+        <div class="uk-card uk-card-default uk-border-rounded">
+            <div class="uk-card-header" style="background-color:#fff">
+                <div class="uk-grid-medium uk-flex-middle" uk-grid>
+                    <div class="uk-width-expand">
+                        <h3 class="uk-card-title uk-margin-remove-bottom">اطلاعات کلی</h3>
+                    </div>
+                    <div class="uk-width-auto">
+                        <img width="40" height="40" src="~/img/process.svg" />
+                    </div>
+                </div>
+            </div>
+            <div class="uk-card-body uk-padding-small">
+                <div class="sm">
+                    <a class="uk-grid-small cursor" uk-grid>
+                        <div class="uk-width-expand" uk-leader>کاربران</div>
+                        <div>@Model.Users</div>
+                    </a>
+                    <a class="uk-grid-small cursor" uk-grid>
+                        <div class="uk-width-expand" uk-leader>کاربران تایید نشده</div>
+                        <div>@Model.UnConfirmedUsers</div>
+                    </a>
+                    <a class="uk-grid-small cursor" uk-grid>
+                        <div class="uk-width-expand" uk-leader>ثبت نام های امروز</div>
+                        <div>@Model.TodaysRegister</div>
+                    </a>
+                    <a href="http://sms.farazsms.com/" target="_blank" class="uk-grid-small" uk-grid>
+                        <div class="uk-width-expand" uk-leader>اعتبار پیامک <span class="xs">(ریال)</span></div>
+                        <div id="sms-credit">- - -</div>
+                    </a>
+                    <a class="uk-grid-small cursor" uk-grid>
+                        <div class="uk-width-expand" uk-leader>آدرس اینترنتی شما</div>
+                        <div>@Model.Ip</div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div>
+        <div class="uk-card uk-card-default uk-border-rounded">
+            <div class="uk-card-header" style="background-color:#fff">
+                <div class="uk-grid-medium uk-flex-middle" uk-grid>
+                    <div class="uk-width-expand">
+                        <h3 class="uk-card-title uk-margin-remove-bottom">اطلاعات سفارشات</h3>
+                    </div>
+                    <div class="uk-width-auto">
+                        <img width="40" height="40" src="~/img/box.svg" />
+                    </div>
+                </div>
+            </div>
+            <div class="uk-card-body uk-padding-small">
+                <div class="sm">
+                    <a asp-action="Order" asp-controller="Admin" asp-route-status="1" class="uk-grid-small" uk-grid>
+                        <div class="uk-width-expand" uk-leader>در صف بازبینی و تأیید</div>
+                        <div class="md">@Model.Order1</div>
+                    </a>
+                    <a asp-action="Order" asp-controller="Admin" asp-route-status="2" class="uk-grid-small" uk-grid>
+                        <div class="uk-width-expand" uk-leader>در صف آماده سازی</div>
+                        <div class="md">@Model.Order2</div>
+                    </a>
+                    <a asp-action="Order" asp-controller="Admin" asp-route-status="3" class="uk-grid-small" uk-grid>
+                        <div class="uk-width-expand" uk-leader>ارسال شده</div>
+                        <div class="md">@Model.Order3</div>
+                    </a>
+                    <a asp-action="Order" asp-controller="Admin" asp-route-status="4" class="uk-grid-small" uk-grid>
+                        <div class="uk-width-expand" uk-leader>تحویل شده</div>
+                        <div class="md">@Model.Order4</div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div>
+        <div class="uk-card uk-card-default uk-border-rounded">
+            <div class="uk-card-header" style="background-color:#fff">
+                <div class="uk-grid-medium uk-flex-middle" uk-grid>
+                    <div class="uk-width-expand">
+                        <h3 class="uk-card-title uk-margin-remove-bottom">محصولات</h3>
+                    </div>
+                    <div class="uk-width-auto">
+                        <img width="40" height="40" src="~/img/product.svg" />
+                    </div>
+                </div>
+            </div>
+            <div class="uk-card-body uk-padding-small">
+                <div class="sm">
+                    <a asp-action="Product" asp-controller="Admin" class="uk-grid-small" uk-grid>
+                        <div class="uk-width-expand" uk-leader>محصولات فروشگاه</div>
+                        <div class="md">@Model.TotalProduct</div>
+                    </a>
+                    <a asp-action="Product" asp-controller="Admin" class="uk-grid-small" uk-grid>
+                        <div class="uk-width-expand" uk-leader>محصولات تکمیل نشده</div>
+                        <div class="md">@Model.UncompletedProducts</div>
+                    </a>
+                    <a asp-action="Product" asp-controller="Admin" class="uk-grid-small" uk-grid>
+                        <div class="uk-width-expand" uk-leader>محصولاتی که باید تأمین شوند</div>
+                        <div class="md">@Model.InventoryNotification</div>
+                    </a>
+                    <a asp-action="Comment" asp-controller="Admin" asp-route-type="unconfirmed" class="uk-grid-small" uk-grid>
+                        <div class="uk-width-expand" uk-leader>نقد و بررسی های جدید</div>
+                        <div class="md">@Model.Comments</div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div>
+        <div class="uk-card uk-card-default uk-border-rounded">
+            <div class="uk-card-header" style="background-color:#fff">
+                <div class="uk-grid-medium uk-flex-middle" uk-grid>
+                    <div class="uk-width-expand">
+                        <h3 class="uk-card-title uk-margin-remove-bottom">پیام و تماس ها</h3>
+                    </div>
+                    <div class="uk-width-auto">
+                        <img width="40" height="40" src="~/img/mail.svg" />
+                    </div>
+                </div>
+            </div>
+            <div class="uk-card-body uk-padding-small">
+                <div class="sm">
+                    <a asp-action="Contact" asp-controller="Admin" class="uk-grid-small" uk-grid>
+                        <div class="uk-width-expand" uk-leader>تماس جدید</div>
+                        <div class="md">@Model.UnreadContact</div>
+                    </a>
+                    <a asp-action="Contact" asp-controller="Admin" class="uk-grid-small" uk-grid>
+                        <div class="uk-width-expand" uk-leader>تماس پاسخ داده نشده</div>
+                        <div class="md">@Model.UnAnsweredContact</div>
+                    </a>
+                    <a asp-action="Contact" asp-controller="Admin" class="uk-grid-small" uk-grid>
+                        <div class="uk-width-expand" uk-leader>تعداد کل تماس های دریافتی</div>
+                        <div class="md">@Model.TotalContact</div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

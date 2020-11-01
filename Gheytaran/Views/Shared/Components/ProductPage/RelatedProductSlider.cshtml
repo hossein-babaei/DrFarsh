@@ -1,0 +1,59 @@
+﻿@model List<HomeProductV2VM>
+@using Helpers
+@inject ILinkTools _linkTools
+@{
+    Calculator calculator = new Calculator();
+}
+<div id="related" class="uk-container uk-container-large uk-position-relative">
+    <div class="product-slider-head uk-grid-small" data-uk-grid>
+        <div class="uk-width-expand">
+            <h2 class="uk-h5 uk-text-bold">محصولات مرتبط</h2>
+        </div>
+    </div>
+    <div class="swiper-container product-slider">
+        <div class="swiper-wrapper uk-flex uk-flex-middle">
+            @foreach (var item in Model)
+            {
+                var ttl = _linkTools.EncodePersianLink(item.Title);
+
+                <a class="swiper-slide product-slide uk-display-block uk-box-shadow-small uk-box-shadow-hover-medium uk-position-relative" title="@item.Title" asp-action="Product" asp-route-id="@item.Id" asp-route-title="@ttl">
+                    <div class="uk-text-center">
+                        <img class="swiper-lazy home-prd-pic" data-src="/img/product/@item.Id/md-@item.Picture" alt="@item.Title" />
+                        <div class="swiper-lazy-preloader"></div>
+                    </div>
+                    <div class="prd-title">
+                        <p class="uk-text-bold ttl sm">@item.Title</p>
+                        <p class="uk-text-muted uk-text-light uk-margin-remove xs">@item.Size</p>
+                    </div>
+                    @if (item.Variants.Stock == 0)
+                    {
+                        <div class="uk-heading-line uk-text-center"><span class="main-color">اتمام موجودی</span></div>
+                    }
+                    else
+                    {
+                        if (item.Variants.Discount > 0)
+                        {
+                            var discount = calculator.CalcDiscount(item.Variants.Price, item.Variants.Discount);
+                            <div class="uk-text-left">
+                                <span class="off-badge">@item.Variants.Discount%</span>
+                                <span class="uk-text-muted uk-text-light price line-through">@item.Variants.Price.ToString("N0") <span class="uk-visible@m">تومان</span></span>
+                            </div>
+                            <div class="main-color uk-text-left uk-text-bold">
+                                <span class="price">@((item.Variants.Price - discount).ToString("N0")) تومان</span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="main-color uk-text-left uk-text-bold">
+                                <span class="price">@item.Variants.Price.ToString("N0") تومان</span>
+                            </div>
+                        }
+                    }
+                </a>
+            }
+        </div>
+        <!-- Navigation -->
+        <div class="swiper-button-next"></div>
+        <div class="swiper-button-prev"></div>
+    </div>
+</div>

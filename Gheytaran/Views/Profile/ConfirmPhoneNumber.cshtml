@@ -1,0 +1,89 @@
+﻿@model ConfirmPhoneNumberVM
+
+@{
+    ViewData["Title"] = "اعتبار سنجی شماره تلفن همراه";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    string phoneNumber = "";
+    if (ViewData["PhoneNumber"] != null)
+    {
+        phoneNumber = (string)ViewData["PhoneNumber"];
+    }
+}
+@section Meta{
+    <meta name="robots" content="none" />
+    <title>@ViewData["Title"]</title>
+}
+@section Scripts{
+    <script src="~/lib/countdown/jquery.countdown.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            var d = new Date().getTime() + (2 * 60 * 1000);
+            $('#clock > span').countdown(d).on('update.countdown', function (event) {
+                var format = '%M:%S';
+                if (event.offset.totalDays > 0) {
+                    format = '%-d day%!d ' + format;
+                }
+                if (event.offset.weeks > 0) {
+                    format = '%-w week%!w ' + format;
+                }
+                $(this).html(event.strftime(format));
+            }).on('finish.countdown', function (event) {
+                $(this).parent().html('<a class="uk-button uk-button-link" onclick="sendNewCode()">ارسال مجدد کد فعالسازی</a>')
+            });
+        });
+        function sendNewCode() {
+            var mobile = '@phoneNumber';
+            $('#preloader').fadeIn();
+            $.post('@Url.Action("SendNewCode", "Profile")', {'mobile': mobile }, function (r) {
+                if (r == true) {
+                    $('#clock').html('<span></span>')
+                    //countdown
+                    var d = new Date().getTime() + (2 * 60 * 1000);
+                    $('#clock > span').countdown(d).on('update.countdown', function (event) {
+                        var format = '%M:%S';
+                        if (event.offset.totalDays > 0) {
+                            format = '%-d day%!d ' + format;
+                        }
+                        if (event.offset.weeks > 0) {
+                            format = '%-w week%!w ' + format;
+                        }
+                        $(this).html(event.strftime(format));
+                    }).on('finish.countdown', function (event) {
+                        $(this).parent().html('<a class="uk-button uk-button-link" onclick="sendNewCode()">ارسال مجدد کد فعالسازی</a>')
+                    });
+                } else {
+                    alert('لطفا دوباره درخواست دهید.');
+                }
+            }, 'json').then(function () {
+                $('#preloader').fadeOut();
+            })
+        }
+    </script>
+}
+
+@if (TempData["Code"] != null)
+{
+    <h1>@TempData["Code"].ToString()</h1>
+}
+<form method="post" autocomplete="off" class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+    <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+    <input type="hidden" asp-for="PhoneNumber" value="@phoneNumber" />
+    <div>
+        <span class="label">
+            <span class="uk-text-top" data-uk-icon="icon: unlock; ratio: 0.9"></span>
+            <label class="uk-form-label main-color uk-text-bold" asp-for="Code"></label>
+        </span>
+        <input asp-for="Code" dir="ltr" class="uk-border-rounded hb-input" />
+        <span asp-validation-for="Code" class="uk-text-danger xs"></span>
+    </div>
+    <div>
+        <div class="uk-text-center uk-text-bold">
+            <span id="clock"><span></span></span>
+        </div>
+        <p class="uk-text-light sm">تا لحظاتی دیگر به شماره تلفن همراه شما یک کد 6 رقمی از طرف ما ارسال خواهد شد.</p>
+        <p class="uk-text-light sm">لطفا آن را در قسمت مشخص شده وارد و سپس دکمه تایید و مرحله بعدی را کلیک نمائید.</p>
+    </div>
+    <div>
+        <button class="uk-button uk-button-primary hb-button uk-width-1-1">تایید و مرحله بعدی</button>
+    </div>
+</form>

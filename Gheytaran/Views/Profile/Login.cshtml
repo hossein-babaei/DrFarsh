@@ -1,0 +1,47 @@
+﻿@model LoginVM
+@{
+    ViewData["Title"] = "ورود به حساب کاربری";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+@section Meta{ 
+    <meta name="robots" content="none" />
+    <title>@ViewData["Title"]</title>
+}
+
+<form method="post" autocomplete="off" class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+    <input type="hidden" value="@ViewBag.returnUrl" name="returnUrl" />
+    <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+    <div>
+        <span class="label">
+            <span class="uk-text-top" data-uk-icon="icon: receiver; ratio: 0.9"></span>
+            <label class="uk-form-label main-color uk-text-bold" asp-for="Username"></label>
+        </span>
+        <input asp-for="Username" maxlength="11" dir="ltr" class="uk-border-rounded hb-input" />
+        <span asp-validation-for="Username" class="uk-text-danger xs"></span>
+    </div>
+    <div>
+        <span class="label">
+            <span class="uk-text-top" data-uk-icon="icon: lock; ratio: 0.9"></span>
+            <label class="uk-form-label main-color uk-text-bold" asp-for="Password"></label>
+        </span>
+        <input asp-for="Password" dir="ltr" class="uk-border-rounded hb-input" />
+        <span asp-validation-for="Password" class="uk-text-danger xs"></span>
+    </div>
+    <div class="uk-width-1-2@m">
+        <label class="uk-form-label">
+            <input class="uk-checkbox uk-border-rounded" type="checkbox" asp-for="RememberMe" value="true" checked />
+            &ensp;<span>@Html.DisplayNameFor(a => a.RememberMe)</span>
+        </label>
+    </div>
+    <div class="uk-width-1-2@m">
+        <div class="uk-text-left">
+            <a class="uk-button uk-button-text" asp-action="ForgotPassword">فراموشی کلمه عبور</a>
+        </div>
+    </div>
+    <div>
+        <button class="uk-button uk-button-primary hb-button uk-width-1-1">@ViewData["Title"]</button>
+    </div>
+    <div class="sm">
+        اگر تا کنون ثبت نام نکرده اید، می توانید از <a class="uk-button uk-button-text" asp-action="Register">ایـنجا</a> ثبت نام کنید.
+    </div>
+</form>

@@ -1,0 +1,33 @@
+﻿@model ProductRelated
+
+<div id="create-modal" uk-modal="bg-close: false">
+    <div class="uk-modal-dialog">
+        <div class="uk-modal-header uk-light">
+            <h2 class="uk-modal-title">افزودن جدید</h2>
+        </div>
+        <div class="uk-modal-body">
+            <form id="create-form" asp-action="ProductRelated" method="post">
+                <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+                <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+                    <div>
+                        <label asp-for="Title" class="uk-form-label"></label>
+                        <input asp-for="Title" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="Title" class="uk-text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Status" class="uk-form-label"></label>
+                        <div class="uk-margin-small uk-grid-small uk-child-width-auto uk-grid">
+                            <label><input class="uk-radio" type="radio" name="Status" value="true" checked />فعال</label>
+                            <label><input class="uk-radio" type="radio" name="Status" value="false" />غیر غعال</label>
+                        </div>
+                        <span asp-validation-for="Status" class="uk-text-danger"></span>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="uk-modal-footer uk-text-center">
+            <button class="uk-button uk-button-primary" type="button" onclick="$('#create-form').submit()">ثبت اطلاعات</button>
+            <button class="uk-button uk-button-danger uk-modal-close" type="button">بازگشت</button>
+        </div>
+    </div>
+</div>

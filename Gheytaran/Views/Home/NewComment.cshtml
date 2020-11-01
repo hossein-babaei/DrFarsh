@@ -1,0 +1,120 @@
+﻿@model CreateCommentVM
+@using Helpers
+@inject ILinkTools _linkTools
+
+@{
+    ViewData["Panel"] = false;
+    var rules = ViewData["rules"].ToString();
+    var product = ViewData["product"] as Product;
+    var parents = (List<Category>)ViewData["parents"];
+    var lastNode = parents.Single(a => a.IsLastNode);
+    string titleLink = _linkTools.EncodePersianLink(product.Title);
+}
+@section Meta{
+    <title>@($"ارسال نقد و بررسی جدید {product.Title}")</title>
+    <meta name="robots" content="none" />
+}
+@section Links{
+    <link href="~/lib/rap-star/rap-star.min.css" rel="stylesheet" asp-append-version="true" />
+}
+@section Scripts{
+    <script src="~/lib/uikit/js/components/notification.min.js"></script>
+    <script src="~/lib/rap-star/rap-star.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#stars').jsRapStar({
+                length: 5, colorFront: '#ffc600', colorBack: '#aaa',
+                onClick: function (score) {
+                    $(this)[0].StarF.css({ color: '#0d7d7e' });
+                    $('#Rating').val(score);
+                    UIkit.notification.closeAll();
+                    UIkit.notification({
+                        message: 'امتیاز ' + score + ' از 5 انتخاب شد.',
+                        status: 'primary',
+                        pos: 'bottom-center',
+                        timeout: 5000
+                    });
+                }
+            });
+        });
+    </script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+}
+<div class="uk-container uk-container-large">
+    <div class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+
+        <div>
+            <ul class="uk-breadcrumb">
+                <li><a asp-action="Index" asp-controller="Home">صفحه اصلی</a></li>
+                @foreach (var item in parents)
+                {
+                    if (item.IsLastNode)
+                    {
+                        <li><a asp-action="Catalog" asp-route-route="@item.Route">@item.Name</a></li>
+                    }
+                    else
+                    {
+                        <li><a asp-action="Category" asp-route-route="@item.Route">@item.Name</a></li>
+                    }
+                }
+                <li><a class="yekan-en" asp-action="Product" asp-route-id="@product.Id" asp-route-title="@titleLink" asp-controller="Home">@product.Title</a></li>
+                <li><span>ارسال نقد و بررسی</span></li>
+            </ul>
+        </div>
+
+        <div>
+            <div class="uk-box-shadow-small bg-w rad-ten uk-padding">
+                <div class="uk-grid-medium uk-grid-match uk-flex-middle uk-child-width-1-1" data-uk-grid>
+                    <div class="uk-width-1-3@m">
+                        <a asp-action="Product" asp-route-id="@product.Id" asp-route-title="@titleLink" asp-controller="Home">
+                            <img src="~/img/product/@product.Id/@product.Picture" alt="@product.Title" />
+                        </a>
+                    </div>
+                    <div class="uk-width-2-3@m">
+                        <h3 class="uk-heading-bullet">@product.Title</h3>
+                        <hr />
+                        <div class="rating uk-box-shadow-small rad-ten">
+                            <p>لطفا امتیاز خود به کالای مورد نظر را انتخاب کنید.</p>
+                            <div id="stars" value="3"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="uk-grid-medium uk-grid-divider uk-child-width-1-1" data-uk-grid>
+                            <div class="uk-width-1-2@m">
+                                <h4>دیگران را با نوشتن نظرات خود، برای انتخاب این محصول راهنمایی کنید.</h4>
+                                <div class="uk-margin-medium-top">@Html.Raw(rules)</div>
+                            </div>
+                            <div class="uk-width-1-2@m">
+                                <form asp-action="CreateComment" method="post" autocomplete="off" class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+                                    <div>
+                                        <span class="label">
+                                            <span class="uk-text-top" data-uk-icon="icon: quote-right; ratio: 0.9"></span>
+                                            <label class="uk-form-label main-color uk-text-bold" asp-for="Title"></label>
+                                        </span>
+                                        <input asp-for="Title" class="uk-border-rounded hb-input" />
+                                        <span asp-validation-for="Title" class="uk-text-danger xs"></span>
+                                    </div>
+                                    <div class="uk-width-1-1">
+                                        <span class="label">
+                                            <span class="uk-text-top" data-uk-icon="icon: pencil; ratio: 0.9"></span>
+                                            <label class="uk-form-label main-color uk-text-bold" asp-for="Text"></label>
+                                        </span>
+                                        <textarea asp-for="Text" class="uk-border-rounded hb-textarea" rows="3"></textarea>
+                                        <span asp-validation-for="Text" class="uk-text-danger xs"></span>
+                                    </div>
+                                    <div>
+                                        <input type="submit" class="uk-button uk-button-primary rad-ten" value="ثبت نقد و بررسی و امتیاز" />
+                                        <input asp-for="Rating" type="hidden" value="3" />
+                                        <input asp-for="ProductId" type="hidden" value="@product.Id" />
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

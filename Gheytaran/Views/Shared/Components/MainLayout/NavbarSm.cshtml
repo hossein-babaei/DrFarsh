@@ -1,0 +1,53 @@
+﻿@model IEnumerable<NavbarPartialVM>
+<li><a asp-action="Index" asp-controller="Home" class="md">خانه</a></li>
+@foreach (var item in Model.Where(a => a.ParentId.Equals(0)).OrderBy(a => a.Sort))
+{
+    var secondLevel = Model.Where(a => a.ParentId.Equals(item.Id)).OrderBy(a => a.Sort);
+    string action = "Category";
+    if (item.IsLastNode)
+    {
+        action = "Catalog";
+    }
+    <li @if (secondLevel.Count() > 0) { <text> class="uk-parent" </text> }>
+        <a asp-action="@action" asp-controller="Home" asp-route-route="@item.Route" class="md">@item.Name</a>
+        @if (secondLevel.Count() > 0)
+        {
+            <ul class="uk-nav-sub">
+                @foreach (var item2 in secondLevel)
+                {
+                    var thirdLevel = Model.Where(a => a.ParentId.Equals(item2.Id)).OrderBy(a => a.Sort);
+                    <li>
+                        @if (thirdLevel.Count() > 0)
+                        {
+                            <i data-uk-icon="icon: triangle-down; ratio: 0.9"></i>
+                            <a asp-action="Category" asp-controller="Home" asp-route-route="@item2.Route" class="uk-display-inline-block">@item2.Name</a>
+                            <ul>
+                                @foreach (var item3 in thirdLevel)
+                                {
+                                    <li>
+                                        <i data-uk-icon="icon: triangle-right; ratio: 0.9"></i>
+                                        <a asp-action="Catalog" asp-controller="Home" asp-route-route="@item3.Route" class="uk-display-inline-block">@item3.Name</a>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <i data-uk-icon="icon: triangle-down; ratio: 0.9"></i>
+                            <a asp-action="Catalog" asp-controller="Home" asp-route-route="@item2.Route" class="uk-display-inline-block">@item2.Name</a>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </li>
+}
+<li>
+    <a asp-action="Blog" asp-controller="Home">وبلاگ</a>
+</li>
+<li>
+    <a asp-action="About" asp-controller="Home">درباره ما</a>
+</li>
+<li>
+    <a asp-action="Contact" asp-controller="Home">تماس با ما</a>
+</li>

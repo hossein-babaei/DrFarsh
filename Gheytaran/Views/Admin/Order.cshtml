@@ -1,0 +1,182 @@
+﻿@model Order
+@using X.PagedList
+@using X.PagedList.Mvc.Core
+
+@{
+    int status = ViewBag.status;
+    if (status == (byte)OrderStatus.PaymentDone)
+    {
+        ViewData["pageId"] = 101;
+        ViewData["Title"] = "سفارشات در صف بازبینی و تأیید";
+    }
+    else if (status == (byte)OrderStatus.Proccessing)
+    {
+        ViewData["pageId"] = 102;
+        ViewData["Title"] = "سفارشات در حال پردازش";
+    }
+    else if (status == (byte)OrderStatus.Sent)
+    {
+        ViewData["pageId"] = 103;
+        ViewData["Title"] = "سفارشات ارسال شده";
+    }
+    else if (status == (byte)OrderStatus.Completed)
+    {
+        ViewData["pageId"] = 104;
+        ViewData["Title"] = "سفارشات تحویل شده";
+    }
+    var data = ViewBag.data as IPagedList<Order>;
+    int i = 1;
+    if (data.PageNumber > 1)
+    {
+        i = (data.PageSize * data.PageNumber) - (data.PageSize - 1);
+    }
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+@section Links{
+    <link href="~/css/pagedlist.min.css" rel="stylesheet" />
+}
+@section Scripts{
+    <script>
+        function detail(id) {
+            $('#preloader').fadeIn();
+            $.post('@Url.Action("Order")', { 'id': id }, function (r) {
+                $('#detail-modal').html(r);
+                UIkit.modal('#detail-modal').show();
+            }, 'html').then(function () {
+                $('#preloader').fadeOut();
+            });
+        }
+        function op(id) {
+            $('#op-modal #oId').val(id);
+            UIkit.modal('#op-modal').show();
+        }
+        function doOp() {
+            $('#preloader').fadeIn();
+            $('#op-form').submit();
+        }
+    </script>
+}
+<div class="uk-grid-collapse uk-child-width-1-1@s uk-margin-bottom" uk-grid>
+    <div class="uk-width-auto@m">
+        <ul class="uk-breadcrumb">
+            <li><a asp-action="Index" asp-controller="Admin">داشبورد</a></li>
+            <li><span>@ViewData["Title"]</span></li>
+        </ul>
+    </div>
+    <div class="uk-width-expand@m uk-flex uk-flex-left">
+    </div>
+</div>
+<div id="append" class="box">
+    <div class="uk-overflow-auto">
+        <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-table-middle">
+            <thead>
+                <tr>
+                    <th>ردیف</th>
+                    <th>مشتری</th>
+                    <th>زمان پرداخت</th>
+                    <th>شناسه مرجع</th>
+                    <th>درگاه پرداخت</th>
+                    <th>جمع کل</th>
+                    <th>میزان تخفیف</th>
+                    <th>هزینه ارسال</th>
+                    <th>مبلغ پرداختی</th>
+                    <th width="50">جزئیات</th>
+                    <th width="50">پرینت</th>
+                    @if (status <= 4)
+                    {
+                        <th width="50">عملیات</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in data)
+                {
+                    var pd = new PersianDateTime(item.PaymentDate.Value);
+                    var totalPrice = item.OrderDetails.Sum(a => a.Price * a.Quantity) + item.PostPrice.Value;
+                    var discount = totalPrice - item.PaymentAmount.Value;
+                    <tr class="uk-text-center sm">
+                        <td>
+                            @i
+                        </td>
+                        <td>@item.ApplicationUser.UserName</td>
+                        <td dir="ltr">
+                            @pd.ToShortDateString()<br />@pd.ToLongTimeString()
+                        </td>
+                        <td>@item.RefId</td>
+                        <td>@item.PaymentPortal.Title</td>
+                        <td>@totalPrice.ToString("N0")</td>
+                        @if (discount == 0)
+                        {
+                            <td>بدون تخفیف</td>
+                        }
+                        else
+                        {
+                            <td>@discount.ToString("N0")</td>
+                        }
+                        @if (item.PostPrice.Value == 0)
+                        {
+                            <td>رایگان</td>
+                        }
+                        else
+                        {
+                            <td>@item.PostPrice.Value.ToString("N0")</td>
+                        }
+                        <td>@item.PaymentAmount.Value.ToString("N0")</td>
+                        <td><a class="uk-button uk-button-primary uk-button-small" onclick="detail('@item.Id')"><i class="fas fa-eye"></i></a></td>
+                        <td><a asp-action="SalesInvoice" asp-controller="Print" asp-route-id="@item.Id" target="_blank" class="uk-button uk-button-primary uk-button-small"><i class="fas fa-print"></i></a></td>
+                        @if (status < 4)
+                        {
+                            <td><a class="uk-button uk-button-primary uk-button-small" onclick="op('@item.Id')"><i class="fas fa-check"></i></a></td>
+                        }
+                    </tr>
+                    i++;
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (data.PageCount > 1)
+    {
+        <div class="uk-text-center uk-width-1-1 uk-margin-top" dir="ltr">
+            @Html.PagedListPager(data, page => Url.Action("Order", new { pageNumber = page, status = status }))
+        </div>
+    }
+</div>
+@if (status < 4)
+{
+    <div id="op-modal" class="uk-flex-top" uk-modal>
+        <div class="uk-modal-dialog uk-text-center uk-margin-auto-vertical">
+            <div class="uk-modal-body">
+                <form asp-action="OrderActions" id="op-form" method="post">
+                    <input id="oId" name="id" type="hidden" />
+                    <input name="status" type="hidden" value="@status" />
+                    @if (status == (byte)OrderStatus.PaymentDone)
+                    {
+                        <h3>با فشردن کلید انجام عملیات سفارش را تأیید می کنید.</h3>
+                        <h4>این بدان معنی است که شما از موجودی اقلام در این سفارش اطمینان حاصل کرده اید و آن ها را برای مشتری رزرو و آن ها را بسته بندی و برای ارسال آماده کرده اید.</h4>
+                        <h2 class="uk-text-danger">این عملیات قابل بازگشت نیست زیرا کد سفارش ثبت، موجودی کالا کسر و برای کاربر پیامک می شود.</h2>
+                    }
+                    else if (status == (byte)OrderStatus.Proccessing)
+                    {
+                        <h3>با فشردن کلید انجام عملیات وضعیت سفارش به حالت ارسال شده تغییر پیدا می کند.</h3>
+                        <h4>این بدان معنی است که شما سفارش را به پست تحویل داده و کد رهگیری مرسوله را در دست دارید. کد را در قسمت مربوطه وارد و انجام عملیات را کلیک کنید.</h4>
+                        <div>
+                            <label class="uk-form-label">کد رهگیری مرسوله را وارد کنید:</label>
+                            <input class="uk-input uk-form-large uk-border-rounded" dir="ltr" name="code" />
+                        </div>
+                        <h2 class="uk-text-danger">این عملیات قابل بازگشت نیست زیرا برای کاربر پیامکی مبنی بر تغییر وضعیت سفارش و کد رهگیری مرسوله ارسال خواهد شد.</h2>
+                    }
+                    else if (status == (byte)OrderStatus.Sent)
+                    {
+                        <h3>با فشردن کلید انجام عملیات وضعیت سفارش به حالت تحویل داده شده تغییر پیدا می کند.</h3>
+                        <h4>این بدان معنی است که شما از تحویل مرسوله به دست مشتری اطمینان حاصل کرده اید.</h4>
+                    }
+                </form>
+            </div>
+            <div class="uk-modal-footer uk-text-center">
+                <button class="uk-button uk-button-primary" onclick="doOp()" type="button">انجام عملیات</button>
+                <button class="uk-button uk-button-danger uk-modal-close" type="button">بازگشت</button>
+            </div>
+        </div>
+    </div>
+}
+<div id="detail-modal" class="uk-modal-full" uk-modal="bg-close: false"></div>

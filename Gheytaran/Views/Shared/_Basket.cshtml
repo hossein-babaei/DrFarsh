@@ -1,0 +1,8 @@
+﻿<div class="uk-inline">
+    <div id="basket-btn" class="uk-navbar-toggle uk-position-relative pointer">
+        @await Component.InvokeAsync("MainLayout", new { where = "Basket" })
+        <span id="basket-icon" class="uk-display-inline-block" data-uk-icon="icon: cart; ratio: 1.3"></span>
+    </div>
+
+    <div class="uk-navbar-dropdown" id="cart-drop" @if (ViewData["Cart"] == null) { <text>uk-drop="mode: click; cls-drop: uk-navbar-dropdown; pos: bottom-left; offset:-1; animation: uk-animation-slide-top-medium; duration: 350; delay-show: 500"</text> }></div>
+</div>

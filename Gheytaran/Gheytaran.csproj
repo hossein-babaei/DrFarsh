@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+    <UserSecretsId>aspnet-Gheytaran-A37FCCBE-CC31-48F2-A6B6-F3D1793DD5BE</UserSecretsId>
+    <ApplicationIcon>wwwroot\favicon\favicon.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Data\Migrations\20200906112625_Initial.cs" />
+    <Compile Remove="Data\Migrations\20200906112625_Initial.Designer.cs" />
+    <Compile Remove="Data\Migrations\20200910070050_User-Order.cs" />
+    <Compile Remove="Data\Migrations\20200910070050_User-Order.Designer.cs" />
+    <Compile Remove="Data\Migrations\20200912110304_ProductRelatedRelation.cs" />
+    <Compile Remove="Data\Migrations\20200912110304_ProductRelatedRelation.Designer.cs" />
+    <Compile Remove="Data\Migrations\20200913055301_Brand.cs" />
+    <Compile Remove="Data\Migrations\20200913055301_Brand.Designer.cs" />
+    <Compile Remove="Data\Migrations\20200919081601_ConfigUpdate.cs" />
+    <Compile Remove="Data\Migrations\20200919081601_ConfigUpdate.Designer.cs" />
+    <Compile Remove="Data\Migrations\20201004065106_ConfigZarinpal.cs" />
+    <Compile Remove="Data\Migrations\20201004065106_ConfigZarinpal.Designer.cs" />
+    <Compile Remove="Data\Migrations\20201031090958_ProductPicLength.cs" />
+    <Compile Remove="Data\Migrations\20201031090958_ProductPicLength.Designer.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="bundleconfig.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <_ContentIncludedByDefault Remove="wwwroot\css\auth.min.css" />
+    <_ContentIncludedByDefault Remove="wwwroot\css\theme.min.css" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MD.PersianDateTime.Standard" Version="2.2.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="3.1.7" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="3.1.7" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="3.1.7" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="3.1.7" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" Version="3.1.7" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="3.1.7" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="3.1.7" />
+    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="3.1.4" />
+    <PackageReference Include="Quartz" Version="3.0.7" />
+    <PackageReference Include="reCAPTCHA.AspNetCore" Version="3.0.3" />
+    <PackageReference Include="RestSharp" Version="106.11.7" />
+    <PackageReference Include="System.Drawing.Common" Version="4.7.0" />
+    <PackageReference Include="WebMarkupMin.AspNetCore3" Version="2.8.11" />
+    <PackageReference Include="X.PagedList.Mvc.Core" Version="8.0.7" />
+    <PackageReference Include="Zarinpal" Version="3.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="bundleconfig.json" />
+    <None Include="Views\Message\ReplyContactUs.cshtml" />
+    <None Include="wwwroot\favicon\safari-pinned-tab.svg" />
+    <None Include="wwwroot\favicon\site.webmanifest" />
+  </ItemGroup>
+
+</Project>

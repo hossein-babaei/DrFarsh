@@ -1,0 +1,51 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+<div id="auth-btn" class="uk-inline">
+    <div class="uk-navbar-toggle pointer">
+        <sapn data-uk-icon="icon: user; ratio: 1.2"></sapn>
+        <span class="uk-visible@m" data-uk-icon="icon: triangle-down"></span>
+    </div>
+
+    <div class="uk-navbar-dropdown" uk-drop="mode: click; cls-drop: uk-navbar-dropdown; pos: bottom-left; offset:-1; animation: uk-animation-slide-top-medium; duration: 350">
+        @if (User.Identity.IsAuthenticated)
+        {
+            string fullName = HttpContextAccessor.HttpContext.Session.GetString("Name");
+            string avatar = HttpContextAccessor.HttpContext.Session.GetString("Avatar");
+
+            <div class="user-card uk-text-center">
+                <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
+                    <div>
+                        @if (string.IsNullOrEmpty(avatar))
+                        {
+                            <img data-src="/img/user.png" class="uk-box-shadow-medium" alt="user" data-uk-img />
+                        }
+                        else
+                        {
+                            <img data-src="/img/user/@avatar" class="uk-box-shadow-medium" alt="user" data-uk-img />
+                        }
+                        <span class="uk-margin-small-right sm">@fullName</span>
+                    </div>
+                    <div>
+                        <a class="uk-button uk-button-text" asp-action="Index" asp-controller="Profile">مشاهده پروفایل <span data-uk-icon="icon: chevron-right; ratio: 0.8"></span></a>
+                    </div>
+                </div>
+            </div>
+            <ul class="uk-nav uk-dropdown-nav xs">
+                @if (User.IsInRole("Admin"))
+                {
+                    <li><a asp-action="Index" asp-controller="Admin"><span class="uk-margin-small-left" uk-icon="icon: cog"></span> مدیریت</a></li>
+                }
+                <li><a asp-action="Order" asp-controller="Profile"><span class="uk-margin-small-left" uk-icon="icon: album"></span> سفارشات من</a></li>
+                <li><a asp-action="Wishlist" asp-controller="Profile"><span class="uk-margin-small-left" uk-icon="icon: heart"></span> علاقه مندی ها</a></li>
+                <li><a onclick="document.getElementById('logout-form').submit()"><span class="uk-margin-small-left" uk-icon="icon: sign-out"></span> خروج از حساب کاربری</a></li>
+            </ul>
+        }
+        else
+        {
+            <ul class="uk-nav uk-dropdown-nav xs">
+                <li><a asp-action="Login" asp-controller="Profile"><span class="uk-margin-small-left" uk-icon="icon: sign-in"></span> ورود به حساب</a></li>
+                <li><a asp-action="Register" asp-controller="Profile"><span class="uk-margin-small-left" uk-icon="icon: plus"></span> ایجاد حساب جدید</a></li>
+            </ul>
+        }
+    </div>
+</div>

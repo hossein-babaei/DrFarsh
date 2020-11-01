@@ -1,0 +1,41 @@
+﻿@model Attr
+
+@{
+    var catInfo = (Category)ViewData["CatDetail"];
+}
+<div id="create-modal" uk-modal>
+    <div class="uk-modal-dialog">
+        <div class="uk-modal-header uk-light">
+            <h2 class="uk-modal-title">افزودن ویژگی جدید</h2>
+        </div>
+        <div class="uk-modal-body">
+            <form id="create-form" asp-action="CreateAttr" method="post">
+                <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+                <input type="hidden" asp-for="CategoryId" value="@catInfo.Id" />
+                <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+                    <div>
+                        <label asp-for="Sort" class="uk-form-label"></label>
+                        <input asp-for="Sort" min="0" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="Sort" class="uk-text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Title" class="uk-form-label"></label>
+                        <input asp-for="Title" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="Title" class="uk-text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Filter" class="uk-form-label"></label>
+                        <div class="uk-margin-small uk-grid-small uk-child-width-auto uk-grid">
+                            <label><input class="uk-radio" type="radio" name="Filter" value="false" checked />خیر</label>
+                            <label><input class="uk-radio" type="radio" name="Filter" value="true" />بلی</label>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="uk-modal-footer uk-text-center">
+            <button class="uk-button uk-button-primary" type="button" onclick="$('#create-form').submit()">ثبت اطلاعات</button>
+            <button class="uk-button uk-button-danger uk-modal-close" type="button">بازگشت</button>
+        </div>
+    </div>
+</div>

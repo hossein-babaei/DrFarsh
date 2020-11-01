@@ -1,0 +1,41 @@
+﻿@model FooterVM
+<div class="uk-margin-large-top uk-margin-large-bottom uk-grid-medium uk-grid-divider uk-child-width-1-1 uk-child-width-1-4@m" data-uk-grid>
+    <div>
+        <ul class="uk-nav uk-nav-default sm">
+            <li class="uk-nav-header lg">فرش قیطران</li>
+            <li>
+                <p>@Model.Text</p>
+            </li>
+        </ul>
+    </div>
+    <div>
+        <ul class="uk-nav uk-nav-default sm">
+            <li class="uk-nav-header lg"><span class="main-color uk-margin-small-left" data-uk-icon="icon: receiver"></span> تماس با ما</li>
+            <li>آدرس: @Model.Address</li>
+            <li>ایمیل: <a href="mailto:@Model.Email">@Model.Email</a></li>
+            <li>تلفن: <a href="tel:@Model.Tel" dir="ltr">@Model.Tel</a></li>
+        </ul>
+    </div>
+    <div>
+        <ul class="uk-nav uk-nav-default sm">
+            <li class="uk-nav-header lg"><span class="main-color uk-margin-small-left" data-uk-icon="icon: link"></span> لینک های مفید</li>
+            <li><a asp-controller="Home" asp-action="Blog">بلاگ</a></li>
+            <li><a asp-controller="Home" asp-action="AboutUs">درباره ما</a></li>
+            <li><a asp-controller="Home" asp-action="ContactUs">تماس با ما</a></li>
+            <li><a asp-controller="Home" asp-action="CommentsRules" rel="nofollow">قوانین انتشار نظرات</a></li>
+        </ul>
+    </div>
+    <div>
+        <div class="uk-grid-small uk-child-width-auto uk-flex-center" data-uk-grid>
+            @*@if (licenses.Count > 0)
+                {
+                    foreach (var item in licenses)
+                    {
+                        <div class="pointer" onclick="showFooterLicense(@item.Id)">
+                            <img data-src="https://www.melalbook.ir/img/@item.Logo" alt="@item.Title" data-uk-img width="90" />
+                        </div>
+                    }
+                }*@
+        </div>
+    </div>
+</div>

@@ -1,0 +1,233 @@
+﻿@model IEnumerable<ProductGallery>
+@{
+    ViewData["pageId"] = 11;
+    var productDetail = (Product)ViewData["prd"];
+    ViewData["Title"] = $"گالری تصاویر {productDetail.Title}";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    string url = ViewData["url"].ToString();
+}
+@section Scripts{
+    <script>
+        var productId = $('#prdId').val();
+        var bar = document.getElementById('js-progressbar');
+
+        UIkit.upload('.js-upload', {
+
+            url: '@url/admin/upload-product-gallery',
+            multiple: true,
+            name: 'images',
+            concurrent: 10,
+            params: { 'prdId': productId },
+
+            beforeSend: function () {
+                console.log('beforeSend', arguments);
+            },
+            beforeAll: function () {
+                console.log('beforeAll', arguments);
+            },
+            load: function () {
+                console.log('load', arguments);
+            },
+            error: function () {
+                console.log('error', arguments);
+                UIkit.notification({ message: arguments[0], status: 'danger', pos: 'bottom-center', timeout: 15000 });
+            },
+            complete: function () {
+                console.log('complete', arguments);
+            },
+
+            loadStart: function (e) {
+                console.log('loadStart', arguments);
+
+                bar.removeAttribute('hidden');
+                bar.max = e.total;
+                bar.value = e.loaded;
+            },
+
+            progress: function (e) {
+                console.log('progress', arguments);
+
+                bar.max = e.total;
+                bar.value = e.loaded;
+            },
+
+            loadEnd: function (e) {
+                console.log('loadEnd', arguments);
+
+                bar.max = e.total;
+                bar.value = e.loaded;
+            },
+
+            completeAll: function () {
+                console.log('completeAll', arguments);
+
+                setTimeout(function () {
+                    bar.setAttribute('hidden', 'hidden');
+                }, 2000);
+                window.location.reload(true);
+            }
+
+        });
+        function uploadPic() {
+            var val = $('#prdImg').val();
+            if (val != '') {
+                $('#preloader').fadeIn();
+                $('#uploadPrdImg').submit();
+            }
+        }
+        function remove(type, productId, picId) {
+            $('#preloader').fadeIn();
+            $('#pic-id').val(picId);
+            $('#pic-type').val(type);
+            $('#pic-prd').val(productId);
+            UIkit.modal('#delete-modal').show();
+            $('#preloader').fadeOut();
+        }
+        function submitRemove() {
+            $('#preloader').fadeIn();
+            var data = $('#delete-form').serialize();
+            UIkit.modal('#delete-modal').hide();
+            console.log(data);
+            $.post('/admin/remove-product-picture', data, function (r) {
+                if (r.status == 'success') {
+                    var id = $('#pic-id').val();
+                    if (id == 0) {
+                        window.location.reload(true);
+                    } else {
+                        $('#pic-' + id).fadeOut();
+                    }
+                }
+                UIkit.notification({
+                    message: r.msg,
+                    status: r.status,
+                    pos: 'bottom-center',
+                    timeout: 5000
+                });
+            }, 'json').then(function () {
+                setTimeout(function () {
+                    $('#preloader').fadeOut();
+                }, 500);
+            });
+        }
+        $('#box').hover(function () {
+            $(this).find('.delete').fadeIn(150);
+        }, function () {
+            $(this).find('.delete').fadeOut(150);
+        });
+        $('.box.uk-position-relative').hover(function () {
+            $(this).find('.delete').fadeIn(150);
+        }, function () {
+            $(this).find('.delete').fadeOut(150);
+        });
+    </script>
+}
+<style>
+    .box .delete, #box .delete {
+        position: absolute;
+        padding: 4px;
+        color: #fff;
+        background: #f00;
+        border-radius: 50%;
+        border: 3px solid #fff;
+        top: 5px;
+        right: 5px;
+        cursor: pointer;
+        display: none;
+    }
+</style>
+<div class="uk-grid-collapse uk-child-width-1-1@s uk-margin-bottom" uk-grid>
+    <div class="uk-width-auto@m">
+        <ul class="uk-breadcrumb">
+            <li><a asp-action="Index" asp-controller="Admin">داشبورد</a></li>
+            <li><a asp-action="Product" asp-controller="Admin">مدیریت محصولات</a></li>
+            <li><span>گالری تصاویر @productDetail.Title</span></li>
+        </ul>
+    </div>
+    <div class="uk-width-expand@m uk-flex uk-flex-left"></div>
+</div>
+<div class="box">
+    <h3 class="uk-text-center">تصویر اصلی</h3>
+    <div class="uk-grid-medium" uk-grid>
+        @if (!string.IsNullOrWhiteSpace(productDetail.Picture))
+        {
+            <input type="hidden" id="prdId" name="prdId" value="@productDetail.Id" />
+            <div id="box" class="uk-width-1-1 uk-flex uk-flex-center uk-position-relative" uk-lightbox>
+                <span class="delete" style="right:40%" uk-icon="close" onclick="remove(0, @productDetail.Id, 0)" uk-tooltip="title: حذف تصویر; delay: 200; animation: uk-animation-scale-up; duration: 300"></span>
+                <a href="/img/product/@productDetail.Id/@productDetail.Picture" data-caption="تصویر اصلی محصول (@productDetail.Title)">
+                    <img width="140" class="uk-border-rounded" src="/img/product/@productDetail.Id/md-@productDetail.Picture" alt="تصویری وجود ندارد" />
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="uk-width-1-1@s uk-width-1-2@m">
+                <div class="uk-placeholder uk-margin-remove">
+                    <form asp-action="uploadPrdImg" id="uploadPrdImg" method="post" enctype="multipart/form-data" class="uk-grid-collapse" uk-grid>
+                        <input type="hidden" id="prdId" name="prdId" value="@productDetail.Id" />
+                        <div class="uk-width-expand">
+                            <div uk-form-custom="target: true">
+                                <input id="prdImg" name="prdImg" type="file" accept=".jpg,.png" autocomplete="off">
+                                <input class="uk-input uk-form-small uk-form-width-large font-sm seoge" type="text" placeholder="برای انتخاب تصویر اصلی محصول اینجا کلیک کنید ..." disabled>
+                            </div>
+                        </div>
+                        <div class="uk-width-auto">
+                            <button type="button" onclick="uploadPic()" class="uk-button uk-button-primary uk-form-small" style="border-radius:0">انجام آپلود</button>
+                        </div>
+                        <div class="uk-width-1-1">
+                            <p class="uk-margin-top sm">سایز مناسب برای این تصویر (Width: 1200px, Height: 1200px)</p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="uk-width-1-1@s uk-width-1-2@m uk-flex uk-flex-center">
+                <div uk-alert>
+                    <h3>توجه</h3>
+                    <p>تاکنون تصویری به عنوان تصویر اصلی محصول آپلود نشده است.</p>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+<div class="box uk-margin-top uk-margin-bottom"><h3 class="uk-margin-remove uk-text-center">گالری تصاویر @productDetail.Title</h3></div>
+<div class="uk-width-1-1 uk-margin-bottom">
+    <div class="box">
+        <div class="js-upload uk-placeholder uk-text-center uk-margin-remove" style="line-height: 30px;">
+            <span class="uk-margin-small-left" uk-icon="icon: cloud-upload"></span>
+            <span class="uk-text-middle">تصاویر محصول را بکشید و در اینجا رها کنید یا </span>
+            <div uk-form-custom>
+                <input type="file" name="images" accept=".jpg,.png" autocomplete="off" multiple>
+                <span class="uk-link">انتخاب کنید.</span>
+            </div>
+        </div>
+
+        <progress id="js-progressbar" class="uk-progress" value="0" max="100" hidden></progress>
+    </div>
+</div>
+<div class="uk-grid-medium uk-child-width-1-2 uk-child-width-1-4@m" uk-grid="masonry: true" uk-lightbox="animation: scale">
+    @foreach (var item in Model)
+    {
+        <div id="pic-@item.Id">
+            <div class="box uk-position-relative">
+                <span class="delete" uk-icon="close" onclick="remove(1, @item.ProductId, @item.Id)" uk-tooltip="title: حذف تصویر; delay: 200; animation: uk-animation-scale-up; duration: 300"></span>
+                <a href="/img/gallery/@item.ProductId/@item.ImageName">
+                    <img src="~/img/gallery/@item.ProductId/@item.ImageName" />
+                </a>
+            </div>
+        </div>
+    }
+</div>
+<div id="delete-modal" class="uk-flex-top" uk-modal>
+    <div class="uk-modal-dialog uk-modal-body uk-text-center uk-margin-auto-vertical">
+        <form id="delete-form" method="post" asp-action="RemoveProductPicture" asp-controller="Admin">
+            <input id="pic-id" type="hidden" name="picId" />
+            <input id="pic-type" type="hidden" name="type" />
+            <input id="pic-prd" type="hidden" name="productId" />
+            <h3>آیا از حذف این تصویر اطمینان دارید؟</h3>
+            <p>این عملیات قابل بازگشت نیست</p>
+            <div class="uk-modal-footer uk-text-center">
+                <button class="uk-button uk-button-primary" onclick="submitRemove()" type="button">بلی</button>
+                <button class="uk-button uk-button-danger uk-modal-close" type="button">خیر</button>
+            </div>
+        </form>
+    </div>
+</div>

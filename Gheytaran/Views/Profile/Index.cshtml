@@ -1,0 +1,269 @@
+﻿@model UserProfileViewModel
+@inject Helpers.ILinkTools _linkTools
+
+@{
+    ViewData["pageId"] = 1;
+    ViewData["Panel"] = true;
+}
+@section Meta{
+    <title>پروفایل - فروشگاه اینترنتی دکتر فرش</title>
+}
+@section Links{
+    <environment include="Development">
+        <link href="~/css/profile.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/fontawesome/css/all.css" rel="stylesheet" />
+    </environment>
+    <environment exclude="Development">
+        <link href="~/css/profile.min.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/fontawesome/css/all.min.css" rel="stylesheet" />
+    </environment>
+}
+@section Scripts{
+    <script src="~/lib/jquery/jquery.min.js"></script>
+    <script src="~/lib/sticky-sidebar/resize-sensor.min.js"></script>
+    <script src="~/lib/sticky-sidebar/sticky-sidebar.min.js"></script>
+    <script>
+        var sidebar = new StickySidebar('#sidebar', {
+            containerSelector: '#main-content',
+            innerWrapperSelector: '.sidebar__inner',
+            topSpacing: 40,
+            bottomSpacing: 40
+        });
+        function removeWish(id) {
+            $('#delete-modal input').val(id);
+            UIkit.modal('#delete-modal').show();
+        }
+    </script>
+}
+
+<div class="uk-container uk-container-large">
+    <div id="main-content" class="uk-grid-collapse main" uk-grid>
+       
+        <partial name="_ProfileSidebar" />
+
+        <div id="content" class="content uk-width-expand">
+            <div class="sm-btn-menu uk-text-center sm pointer uk-box-shadow-small uk-hidden@m" uk-toggle="target: #offcanvas-profile" uk-sticky="">منوی پنل کاربری</div>
+            <div class="uk-grid-small uk-grid-match uk-child-width-1-1" uk-grid>
+                <div class="uk-width-1-2@m">
+                    <div class="box-fixed">
+                        <div class="header">اطلاعات شخصی</div>
+                        <div class="body uk-padding-remove">
+                            <div class="uk-grid-collapse uk-child-width-1-2" uk-grid>
+                                <div>
+                                    <div class="item">
+                                        <p>نام و نام خانوادگی :</p>
+                                        <span class="uk-text-truncate uk-display-block">@Model.UserInformation.FullName</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="item">
+                                        <p>ایمیل:</p>
+                                        <span dir="ltr" class="uk-text-truncate uk-display-block">
+                                            @if (string.IsNullOrWhiteSpace(Model.UserInformation.Email))
+                                            {
+                                                <span class="uk-display-block uk-text-center">----</span>
+                                            }
+                                            else
+                                            {
+                                                @Model.UserInformation.Email
+                                            }
+                                        </span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="item">
+                                        <p>تلفن همراه:</p>
+                                        <span dir="ltr" class="uk-text-truncate uk-display-block">
+                                            @if (string.IsNullOrWhiteSpace(Model.UserInformation.PhoneNumber))
+                                            {
+                                                <span class="uk-display-block uk-text-center">----</span>
+                                            }
+                                            else
+                                            {
+                                                @Model.UserInformation.PhoneNumber
+                                            }
+                                        </span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="item">
+                                        <p>کد ملی:</p>
+                                        <span dir="ltr" class="uk-text-truncate uk-display-block">
+                                            @if (string.IsNullOrWhiteSpace(Model.UserInformation.NationalId))
+                                            {
+                                                <span class="uk-display-block uk-text-center">----</span>
+                                            }
+                                            else
+                                            {
+                                                @Model.UserInformation.NationalId
+                                            }
+                                        </span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="item" style="border-bottom: none">
+                                        <p>جنسیت:</p>
+                                        <span class="uk-text-truncate uk-display-block">
+                                            @if (!Model.UserInformation.Gender)
+                                            {
+                                                <span class="uk-display-block uk-text-center">----</span>
+                                            }
+                                            else
+                                            {
+                                                if (Model.UserInformation.Gender)
+                                                {
+                                                    <span>مرد</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>زن</span>
+                                                }
+                                            }
+                                        </span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="item" style="border-bottom: none">
+                                        <p>تاریخ تولد:</p>
+                                        <span class="uk-text-truncate uk-display-block">
+                                            @if (!Model.UserInformation.Birth.HasValue)
+                                            {
+                                                <span class="uk-display-block uk-text-center">----</span>
+                                            }
+                                            else
+                                            {
+                                                <span>@(new PersianDateTime(Model.UserInformation.Birth.Value).ToShortDateString())</span>
+                                            }
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="footer uk-text-center">
+                                <a asp-action="UserInfo" class="uk-button uk-button-text"><i class="uk-margin-small-left" uk-icon="icon:file-edit"></i> ویرایش اطلاعات شخصی</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="uk-width-1-2@m">
+                    <div class="box-fixed">
+                        <div class="header">علاقه مندی های اخیر</div>
+                        <div class="body uk-padding-remove">
+                            <div class="uk-grid-collapse uk-child-width-1-1" uk-grid>
+                                @if (Model.WishlistInfo.Count() == 0)
+                                {
+                                    <div style="height:270px" class="uk-flex uk-flex-center uk-flex-middle">
+                                        <span>لیست علاقه مندی های شما خالی است.</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    foreach (var item in Model.WishlistInfo)
+                                    {
+                                        string titleLink = _linkTools.EncodePersianLink(item.Title);
+                                        <div>
+                                            <div class="wish-item">
+                                                <div class="uk-grid-small uk-flex-middle" uk-grid>
+                                                    <div class="uk-width-1-5 uk-text-center">
+                                                        <img class="uk-border-rounded" data-src="/img/product/@item.ProductId/sm-@item.Picture" uk-img />
+                                                    </div>
+                                                    <div class="uk-width-3-5">
+                                                        <a asp-action="Product" asp-controller="Home" asp-route-id="@item.ProductId" asp-route-title="@titleLink" class="uk-margin-small-bottom uk-display-block sm" target="_blank">@item.Title</a>
+                                                        <div class="uk-text-primary sm"><span>@item.Price.ToString("N0")</span> تومان</div>
+                                                    </div>
+                                                    <div class="uk-width-1-5 uk-flex uk-flex-middle uk-flex-center">
+                                                        <span class="delete" uk-icon="icon:trash" onclick="removeWish(@item.ProductId)"></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                            </div>
+                            <div class="footer uk-text-center">
+                                <a asp-action="Wishlist" class="uk-button uk-button-text"><i class="uk-margin-small-left" uk-icon="icon:file-edit"></i> مشاهده و ویرایش لیست علاقه مندی ها</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @await Component.InvokeAsync("UserDashboardBasket")
+
+                <div>
+                    <div class="box-fixed">
+                        <div class="header">سفارش های اخیر</div>
+                        <div class="body">
+                            @if (Model.LatestOrder.Count() == 0)
+                            {
+                                <div style="height:270px" class="uk-flex uk-flex-center uk-flex-middle">
+                                    <span>سفارش پرداخت شده ای وجود ندارد.</span>
+                                </div>
+                            }
+                            else
+                            {
+                                int i = 1;
+                                <div class="uk-overflow-auto">
+                                    <table class="uk-table uk-table-divider uk-table-striped uk-table-middle uk-table-small lg">
+                                        <thead>
+                                            <tr>
+                                                <th>ردیف</th>
+                                                <th>تاریخ پرداخت</th>
+                                                <th>مبلغ پرداختی</th>
+                                                <th>جمع کل</th>
+                                                <th>هزینه پست</th>
+                                                <th>جزئیات</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in Model.LatestOrder)
+                                            {
+                                                var date = new PersianDateTime(item.PaymentDate).ToShortDateString();
+                                                <tr class="md uk-text-center">
+                                                    <td>@i</td>
+                                                    <td>@date</td>
+                                                    @if (item.PaymentAmount > 0)
+                                                    {
+                                                        <td>@item.PaymentAmount.ToString("N0") تومان</td>
+                                                    }
+                                                    else
+                                                    {
+                                                        <td>0</td>
+                                                    }
+                                                    <td>@item.Amount.ToString("N0") تومان</td>
+                                                    @if (item.PostPrice > 0)
+                                                    {
+                                                        <td>@item.PostPrice.ToString("N0") تومان</td>
+                                                    }
+                                                    else
+                                                    {
+                                                        <td>0</td>
+                                                    }
+                                                    <td><a asp-action="OrderDetail" asp-route-id="@item.Id" class="uk-button uk-button-link uk-button-small" uk-icon="icon:info"></a></td>
+                                                </tr>
+                                                i++;
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                            <div class="footer uk-text-center">
+                                <a asp-action="Order" class="uk-button uk-button-text"><i class="uk-margin-small-left" uk-icon="icon:album"></i> مشاهده لیست سفارش ها</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="delete-modal" class="uk-flex-top" uk-modal>
+    <div class="uk-modal-dialog uk-modal-body uk-text-center uk-margin-auto-vertical">
+        <form id="delete-form" method="post" asp-action="DeleteWishItem" asp-controller="Profile">
+            <input type="hidden" name="id" />
+            <h3>آیا از حذف این مورد اطمینان دارید؟</h3>
+            <div class="uk-modal-footer uk-text-center">
+                <button class="uk-button uk-button-primary" onclick="$('#delete-form').submit()" type="button">بلی</button>
+                <button class="uk-button uk-button-danger uk-modal-close" type="button">خیر</button>
+            </div>
+        </form>
+    </div>
+</div>

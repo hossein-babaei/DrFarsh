@@ -1,0 +1,128 @@
+﻿@model AdminBlogVM
+
+@{
+    ViewData["pageId"] = 3;
+    ViewData["Title"] = "پست جدید";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var tags = (List<Tag>)ViewData["tags"];
+}
+@section Links{
+    <link href="~/lib/persian-date/persian-datepicker.min.css" rel="stylesheet" />
+    <link href="~/lib/select2/select2.min.css" rel="stylesheet" />
+}
+@section Scripts{
+    <script src="~/lib/persian-date/persian-date.min.js"></script>
+    <script src="~/lib/persian-date/persian-datepicker.min.js"></script>
+    <script src="~/lib/select2/select2.full.min.js"></script>
+    <script src="~/lib/ckeditor/ckeditor.js"></script>
+    <script>
+        CKEDITOR.replace('Text', {
+            customConfig: '/lib/ckeditor/Config.js'
+        });
+        $(document).ready(function () {
+            $('#tags').select2({ width: '100%' });
+            $('.date-picker').persianDatepicker({
+                initialValue: true,
+                autoClose: true,
+                timePicker: {
+                    enabled: true,
+                    meridiem: {
+                        enabled: true
+                    }
+                },
+                format: 'YYYY/MM/DD HH:mm:ss',
+                navigator: {
+                    enabled: true,
+                    scroll: {
+                        "enabled": true
+                    },
+                    text: {
+                        btnNextText: '>',
+                        btnPrevText: '<'
+                    }
+                },
+                toolbox: {
+                    calendarSwitch: {
+                        enabled: false
+                    }
+                }
+            });
+        });
+    </script>
+}
+<div class="uk-grid-collapse uk-child-width-1-1@s uk-margin-bottom" uk-grid>
+    <div class="uk-width-auto@m">
+        <ul class="uk-breadcrumb">
+            <li><a asp-action="Index" asp-controller="Admin">داشبورد</a></li>
+            <li><a asp-action="Blog" asp-controller="Admin">وبلاگ</a></li>
+            <li><span>@ViewData["Title"]</span></li>
+        </ul>
+    </div>
+    <div class="uk-width-expand@m uk-flex uk-flex-left">
+        <a class="uk-button uk-button-secondary" asp-action="Blog">بازگشت</a>
+    </div>
+</div>
+<form id="create-form" asp-action="CreateBlog" asp-controller="Admin" method="post" enctype="multipart/form-data">
+    <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+        <div>
+            <div class="box">
+                <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+                <div class="uk-grid-small uk-child-width-1-1@s uk-child-width-1-2@m" uk-grid>
+                    <div>
+                        <label asp-for="Title" class="uk-form-label"></label>
+                        <input asp-for="Title" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="Title" class="uk-text-danger"></span>
+                    </div>
+                    <div>
+                        <label class="uk-form-label">تاریخ</label>
+                        <input name="rawDate" class="uk-input uk-border-rounded date-picker" dir="ltr" readonly />
+                    </div>
+                    <div class="uk-width-1-1">
+                        <label asp-for="Description" class="uk-form-label"></label>
+                        <input asp-for="Description" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="Description" class="uk-text-danger"></span>
+                    </div>
+                    <div class="uk-width-1-1">
+                        <label asp-for="MetaDesc" class="uk-form-label"></label>
+                        <input asp-for="MetaDesc" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="MetaDesc" class="uk-text-danger"></span>
+                    </div>
+                    <div class="uk-width-1-1 uk-text-center">
+                        <div class="uk-margin-top">
+                            <div><label class="uk-form-label">تصویر (اندازه مناسب W: 900px * H: 500px)</label></div>
+                            <div uk-form-custom="target: true">
+                                <a class="uk-form-icon uk-form-icon-flip" href="" uk-icon="icon: image"></a>
+                                <input name="picture" accept=".jpg,.png" type="file" data-val="true" data-val-required="یک تصویر انتخاب کنید." id="picture" aria-describedby="picture-error" aria-invalid="true">
+                                <input class="uk-input uk-form-width-large uk-form-small" type="text" placeholder="انتخاب کنید ..." disabled>
+                            </div>
+                        </div>
+                        <span class="uk-text-danger field-validation-error" data-valmsg-for="picture" data-valmsg-replace="true"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="box">
+                <label class="uk-form-label">تگ ها</label>
+                <select id="tags" name="tags[]" multiple>
+                    @foreach (var item in tags)
+                    {
+                        <option value="@item.Id">@item.Name</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div>
+            <div class="box">
+                <label asp-for="Text" class="uk-form-label"></label>
+                <textarea asp-for="Text" class="uk-input uk-border-rounded"></textarea>
+                <span asp-validation-for="Text" class="uk-text-danger"></span>
+            </div>
+        </div>
+        <div>
+            <div class="box uk-text-center">
+                <button type="submit" class="uk-button uk-button-primary">ثبت اطلاعات</button>
+            </div>
+        </div>
+    </div>
+</form>

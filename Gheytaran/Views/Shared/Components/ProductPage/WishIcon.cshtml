@@ -1,0 +1,11 @@
+﻿@{
+    bool wish = (bool)ViewData["wishItem"];
+    if (wish)
+    {
+        <a asp-action="Wishlist" asp-controller="Profile" target="_blank" class="parsmvc-transition uk-margin-small-right main-color" role="button" data-uk-icon="icon: heart; ratio: 1.1"></a>
+    }
+    else
+    {
+        <span class="pointer parsmvc-transition uk-margin-small-right" role="button" onclick="addToWish(this)" data-uk-icon="icon: heart; ratio: 1.1"></span>
+    }
+}

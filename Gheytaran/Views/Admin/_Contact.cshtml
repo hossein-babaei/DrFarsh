@@ -1,0 +1,40 @@
+﻿@*todo design contact ui*@
+@model ContactUs
+<div class="uk-modal-dialog">
+    <div class="uk-modal-header uk-light">
+        <h2 class="uk-modal-title">نمایش پیام کاربر | @Model.FullName</h2>
+    </div>
+    <div class="uk-modal-body">
+        <form id="create-form" asp-action="Tag" method="post">
+            <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+            <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+                <div>
+                    <label asp-for="FullName" class="uk-form-label"></label>
+                    <input asp-for="FullName" class="uk-input uk-border-rounded" disabled="disabled" />
+                </div>
+                <div>
+                    <label asp-for="Message" class="uk-form-label"></label>
+                    <textarea asp-for="Message" class="uk-input uk-border-rounded" style="min-height: 200px" disabled="disabled"></textarea>
+                </div>
+                @if (Model.Status)
+                {
+                    <div>
+                        <label asp-for="Answer" class="uk-form-label"></label>
+                        <div>@Html.Raw(Model.Answer)</div>
+                    </div>
+                }
+            </div>
+        </form>
+    </div>
+    <div class="uk-modal-footer uk-text-center">
+        @if (Model.Status)
+        {
+            <button class="uk-button uk-button-default" type="button" disabled>ارسال پیام</button>
+        }
+        else
+        {
+            <a class="uk-button uk-button-primary" type="button" asp-controller="Message" asp-action="ReplyContactUs" asp-route-contactId="@Model.Id">ارسال پیام</a>
+        }
+        <button class="uk-button uk-button-danger uk-modal-close" type="button">بازگشت</button>
+    </div>
+</div>

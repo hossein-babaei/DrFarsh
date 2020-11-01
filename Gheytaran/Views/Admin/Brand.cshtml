@@ -1,0 +1,57 @@
+﻿@model IEnumerable<Brand>
+
+@{
+    ViewData["pageId"] = 15;
+    ViewData["Title"] = "مدریت برند ها";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var m = new Brand();
+    int i = 1;
+}
+<div class="uk-grid-collapse uk-child-width-1-1@s uk-margin-bottom" uk-grid>
+    <div class="uk-width-auto@m">
+        <ul class="uk-breadcrumb">
+            <li><a asp-action="Index" asp-controller="Admin">داشبورد</a></li>
+            <li><span>@ViewData["Title"]</span></li>
+        </ul>
+    </div>
+    <div class="uk-width-expand@m uk-flex uk-flex-left">
+        <a class="uk-button uk-button-primary" asp-action="CreateBrand">افزودن جدید</a>
+    </div>
+</div>
+<div id="append" class="box">
+    <div class="uk-overflow-auto">
+        <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-table-middle">
+            <thead>
+                <tr>
+                    <th width="50">ردیف</th>
+                    <th>تصویر</th>
+                    <th>@Html.DisplayNameFor(a => a.Title)</th>
+                    <th>@Html.DisplayNameFor(a => a.Status)</th>
+                    <th width="50">ویرایش</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr class="uk-text-center sm">
+                        <td>@i</td>
+                        <td><img src="~/img/brand/@item.Picture" width="50" /></td>
+                        <td>@item.Title</td>
+                        <td>
+                            @if (item.Status)
+                            {
+                                <span class="uk-text-success">فعال</span>
+                            }
+                            else
+                            {
+                                <span class="uk-text-danger">غیر فعال</span>
+                            }
+                        </td>
+                        <td><a class="uk-button uk-button-primary uk-button-small" asp-action="EditBrand" asp-route-id="@item.Id"><i class="far fa-edit"></i></a></td>
+                    </tr>
+                    i++;
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

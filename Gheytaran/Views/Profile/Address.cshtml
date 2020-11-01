@@ -1,0 +1,220 @@
+﻿@model IEnumerable<Address>
+
+@{
+    ViewData["pageId"] = 3;
+    ViewData["Panel"] = true;
+}
+@section Meta{
+    <title>دفترچه آدرس - فروشگاه اینترنتی دکتر فرش</title>
+}
+@section Links{
+    <environment include="Development">
+        <link href="~/css/profile.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/fontawesome/css/all.css" rel="stylesheet" />
+        <link href="~/lib/select2/select2.css" rel="stylesheet" />
+    </environment>
+    <environment exclude="Development">
+        <link href="~/css/profile.min.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/fontawesome/css/all.min.css" rel="stylesheet" />
+        <link href="~/lib/select2/select2.min.css" rel="stylesheet" />
+    </environment>
+}
+@section Scripts{
+    <script src="~/lib/jquery/jquery.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/lib/select2/select2.min.js"></script>
+    <script src="~/lib/sticky-sidebar/resize-sensor.min.js"></script>
+    <script src="~/lib/sticky-sidebar/sticky-sidebar.min.js"></script>
+    <script>
+        var sidebar = new StickySidebar('#sidebar', {
+            containerSelector: '#main-content',
+            innerWrapperSelector: '.sidebar__inner',
+            topSpacing: 40,
+            bottomSpacing: 40
+        });
+        $(document).ready(function () {
+            $('#create-modal #StateId').select2({
+                width: '100%'
+            });
+            $('#create-modal #CityId').select2({
+                width: '100%'
+            });
+        });
+        function showCreateModal() {
+            var stateTag = $('#create-modal #StateId');
+            var cityTag = $('#create-modal #CityId');
+            stateTag.select2({ width: '100%' });
+            cityTag.select2({ width: '100%' });
+            if (!stateTag.hasClass('active')) {
+                $('#preloader').fadeIn();
+                $.post('@Url.Action("GetStates")', {}, function (r) {
+                    stateTag.html('');
+                    $.each(r, function (i, v) {
+                        var opt = '<option value="' + v.id + '">' + v.name + '</option>';
+                        stateTag.append(opt);
+                    });
+                    stateTag.addClass('active');
+
+                    $.post('@Url.Action("GetCities")', { 'stateId': 1 }, function (c) {
+                        cityTag.html('');
+                        $.each(c, function (i, v) {
+                            var opt = '<option value="' + v.id + '">' + v.name + '</option>';
+                            cityTag.append(opt);
+                        });
+                    }, 'json');
+
+                    UIkit.modal('#create-modal').show();
+                }, 'json').then(function () {
+                    $('#preloader').fadeOut();
+                });
+            } else {
+                UIkit.modal('#create-modal').show();
+            }
+        }
+        function getCity(tag) {
+            $('#preloader').fadeIn();
+            var stateId = $(tag).val();
+            if (stateId > 0) {
+                var cityTag = $('#create-modal #CityId');
+                $.post('@Url.Action("GetCities")', { 'stateId': stateId }, function (r) {
+                    cityTag.html('');
+                    $.each(r, function (i, v) {
+                        var opt = '<option value="' + v.id + '">' + v.name + '</option>';
+                        cityTag.append(opt);
+                    });
+                    cityTag.select2({
+                        width: '100%'
+                    });
+                }, 'json').then(function () {
+                    $('#preloader').fadeOut();
+                });
+            }
+        }
+        function getCityEdit(tag) {
+            $('#preloader').fadeIn();
+            var stateId = $(tag).val();
+            if (stateId > 0) {
+                var cityTag = $('#edit-modal #CityId');
+                $.post('@Url.Action("GetCities")', { 'stateId': stateId }, function (r) {
+                    cityTag.html('');
+                    $.each(r, function (i, v) {
+                        var opt = '<option value="' + v.id + '">' + v.name + '</option>';
+                        cityTag.append(opt);
+                    });
+                    cityTag.select2({
+                        width: '100%'
+                    });
+                }, 'json').then(function () {
+                    $('#preloader').fadeOut();
+                });
+            }
+        }
+        function remove(id) {
+            $('#delete-modal input').val(id);
+            UIkit.modal('#delete-modal').show();
+        }
+        function edit(id) {
+            $('#preloader').fadeIn();
+            $.post('@Url.Action("AddressDetail")', { 'id': id }, function (r) {
+                $('#edit-modal').html(r);
+                $('#edit-form').data('validator', null);
+                $.validator.unobtrusive.parse($('#edit-form'));
+                $('#edit-form #StateId').select2({
+                    width: '100%'
+                });
+                $('#edit-form #CityId').select2({
+                    width: '100%'
+                });
+                UIkit.modal('#edit-modal').show();
+            }, 'html').then(function () {
+                $('#preloader').fadeOut();
+            });
+        }
+    </script>
+}
+<style>
+    .address .uk-button {
+        color: #333;
+    }
+</style>
+<div class="uk-container uk-container-large">
+    <div id="main-content" class="uk-grid-collapse main" uk-grid>
+
+        <partial name="_ProfileSidebar" />
+
+        <div id="content" class="content uk-width-expand">
+            <div class="sm-btn-menu uk-text-center sm pointer uk-box-shadow-small uk-hidden@m" uk-toggle="target: #offcanvas-profile" uk-sticky="">منوی پنل کاربری</div>
+            <div class="box">
+                <div class="header">
+                    <div class="uk-grid-small" uk-grid>
+                        <div class="uk-width-1-1 uk-width-expand@m">
+                            اطلاعات آدرس ها
+                        </div>
+                        <div class="uk-width-1-1 uk-width-auto@m uk-text-center">
+                            <a class="uk-button button-secondary uk-button-small" onclick="showCreateModal()">افزودن جدید</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="body">
+                    <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+                        @if (Model.Count() > 0)
+                        {
+                            foreach (var item in Model)
+                            {
+                                <div>
+                                    <div class="address">
+                                        <div class="uk-padding">
+                                            <h3>@item.ReceiverName</h3>
+                                            <p class="no-margin">استان: @item.State.Name &ensp; شهر: @item.City.Name &ensp; @item.PostalAddress</p>
+                                        </div>
+                                        <div class="footer uk-padding">
+                                            <div class="uk-grid-small uk-child-width-1-1 uk-child-width-1-2@m uk-grid-match" uk-grid>
+                                                <div>
+                                                    <p class="uk-margin-small">تلفن همراه&ensp;:&ensp;<span class="samim">@item.PhoneNumber</span></p>
+                                                    <p class="uk-margin-small">کد پستی&ensp;:&ensp;<span class="samim">@item.PostalCode</span></p>
+                                                </div>
+                                                <div class="uk-flex uk-flex-bottom">
+                                                    <div class="uk-text-left">
+                                                        <button class="uk-button button-secondary uk-button-small uk-border-rounded uk-margin-small-left" onclick="edit(@item.Id)">ویرایش</button>
+                                                        <button class="uk-button button-default uk-button-small uk-border-rounded" onclick="remove(@item.Id)">حذف</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        <div>
+                            <div class="new-address pointer" onclick="showCreateModal()">
+                                <div class="uk-grid-medium uk-text-center uk-child-width-1-1" uk-grid>
+                                    <div><i class="fas fa-6x fa-map-marked-alt"></i></div>
+                                    <div>
+                                        <h2 class="no-margin">افزودن آدرس جدید</h2>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@{
+    var m = new Address();
+}
+<partial name="_CreateAddress" model="m" view-data="ViewData" />
+<div id="delete-modal" class="uk-flex-top" uk-modal>
+    <div class="uk-modal-dialog uk-modal-body uk-text-center uk-margin-auto-vertical">
+        <form id="delete-form" method="post" asp-action="DeleteAddress" asp-controller="Profile">
+            <input type="hidden" name="id" />
+            <h3>آیا از حذف این مورد اطمینان دارید؟</h3>
+            <div class="uk-modal-footer uk-text-center">
+                <button class="uk-button uk-button-primary uk-border-rounded" onclick="$('#delete-form').submit()" type="button">بلی</button>
+                <button class="uk-button uk-button-danger uk-border-rounded uk-modal-close" type="button">خیر</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div id="edit-modal" uk-modal></div>

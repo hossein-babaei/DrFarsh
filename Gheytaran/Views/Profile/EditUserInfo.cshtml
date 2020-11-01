@@ -1,0 +1,222 @@
+﻿@model EditProfileVM
+
+@{
+    ViewData["pageId"] = 4;
+    ViewData["Panel"] = true;
+}
+@section Meta{
+    <title>اطلاعات شخصی - فروشگاه اینترنتی دکتر فرش</title>
+}
+@section Links{
+    <environment include="Development">
+        <link href="~/css/profile.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/fontawesome/css/all.css" rel="stylesheet" />
+    </environment>
+    <environment exclude="Development">
+        <link href="~/css/profile.min.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/fontawesome/css/all.min.css" rel="stylesheet" />
+    </environment>
+    <link href="~/lib/persian-date/persian-datepicker.min.css" rel="stylesheet" />
+}
+@section Scripts{
+    <script src="~/lib/jquery/jquery.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+    <script defer src="~/lib/countdown/jquery.countdown.min.js"></script>
+    <script src="~/lib/persian-date/persian-date.min.js"></script>
+    <script src="~/lib/persian-date/persian-datepicker.min.js"></script>
+    <script src="~/lib/sticky-sidebar/resize-sensor.min.js"></script>
+    <script src="~/lib/sticky-sidebar/sticky-sidebar.min.js"></script>
+    <script>
+        var sidebar = new StickySidebar('#sidebar', {
+            containerSelector: '#main-content',
+            innerWrapperSelector: '.sidebar__inner',
+            topSpacing: 40,
+            bottomSpacing: 40
+        });
+        $(document).ready(function () {
+            var date = '';
+            @if (Model.Birth.HasValue)
+            {
+                <text>date = new Date(@Model.Birth.Value.Year, @(Model.Birth.Value.Month - 1), @Model.Birth.Value.Day);</text>
+            }
+            var picker = $('.date-picker').persianDatepicker({
+                initialValue: true,
+                autoClose: true,
+                timePicker: {
+                    enabled: false
+                },
+                format: 'YYYY/MM/DD',
+                navigator: {
+                    enabled: true,
+                    scroll: {
+                        "enabled": true
+                    },
+                    text: {
+                        btnNextText: '>',
+                        btnPrevText: '<'
+                    }
+                },
+                toolbox: {
+                    calendarSwitch: {
+                        enabled: false
+                    }
+                }
+            });
+            if (date != '') {
+                picker.setDate(date);
+            }
+        });
+        function uploadPic() {
+            var val = $('#avatar').val();
+            if (val != '') {
+                $('#preloader').fadeIn();
+                $('#upload-avatar').submit();
+            }
+        }
+    </script>
+}
+<form asp-action="SendVerificationEmailAsync" id="SendVerificationEmailAsync" method="post"></form>
+<div class="uk-container uk-container-large">
+    <div id="main-content" class="uk-grid-collapse main" uk-grid>
+
+        <partial name="_ProfileSidebar" />
+
+        <div id="content" class="content uk-width-expand">
+            <div class="sm-btn-menu uk-text-center sm pointer uk-box-shadow-small uk-hidden@m" uk-toggle="target: #offcanvas-profile" uk-sticky="">منوی پنل کاربری</div>
+            <div class="uk-grid-small uk-grid-match uk-child-width-1-1" uk-grid>
+                <div>
+                    <div class="box">
+                        <div class="header">مدیریت آواتار</div>
+                        <div class="body">
+                            <div class="uk-grid-medium" data-uk-grid>
+                                @if (!string.IsNullOrWhiteSpace(Model.Avatar))
+                                {
+                                    <div class="uk-width-1-1@s uk-width-1-2@m uk-flex uk-flex-center">
+                                        <div class="uk-width-1-1" uk-alert>
+                                            <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+                                                <div class="uk-width-auto@m uk-flex uk-flex-middle">
+                                                    <img class="uk-border-circle" src="~/img/user/@Model.Avatar" width="55" height="55" alt="Avatar" />
+                                                </div>
+                                                <div class="uk-width-expand@m">
+                                                    <h3>توجه</h3>
+                                                    <p>برای تغییر تصویر پروفایل خود می توانید از این  قسمت تصویر جدید جایگزین کنید.</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="uk-width-1-1@s uk-width-1-2@m uk-flex uk-flex-center">
+                                        <div class="uk-width-1-1" uk-alert>
+                                            <h3>توجه</h3>
+                                            <p>تاکنون تصویری به عنوان تصویر پروفایل آپلود نشده است.</p>
+                                        </div>
+                                    </div>
+                                }
+                                <div class="uk-width-1-1@s uk-width-1-2@m">
+                                    <div class="uk-placeholder uk-margin-remove">
+                                        <form asp-action="UploadAvatar" id="upload-avatar" method="post" enctype="multipart/form-data" class="uk-grid-collapse" uk-grid>
+                                            <input type="hidden" asp-for="Id" />
+                                            <div class="uk-width-expand">
+                                                <div uk-form-custom="target: true">
+                                                    <input id="avatar" name="avatar" type="file" accept=".jpg,.png" autocomplete="off">
+                                                    <input class="uk-input uk-form-small uk-form-width-large font-sm seoge" type="text" placeholder="برای افزودن تصویر جدید اینجا کلیک کنید ..." disabled>
+                                                </div>
+                                            </div>
+                                            <div class="uk-width-auto">
+                                                <button type="button" onclick="uploadPic()" class="uk-button uk-button-primary uk-form-small" style="border-radius:0">انجام آپلود</button>
+                                            </div>
+                                            <div class="uk-width-1-1">
+                                                <p class="uk-margin-top sm">سایز مناسب برای این تصویر (Width: 100px, Height: 100px)</p>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="box">
+                        <div class="header">درج یا ویرایش اطلاعات</div>
+                        <div class="body">
+                            <form id="edit-form" asp-action="EditUserInfo" method="post">
+                                <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+                                <input type="hidden" asp-for="Id" />
+                                <input type="hidden" asp-for="EmailConfirmed" />
+                                <div class="uk-grid-medium uk-child-width-1-1@s uk-child-width-1-2@m" uk-grid>
+                                    <div>
+                                        <label class="uk-form-label">نام</label>
+                                        <input asp-for="Firstname" class="uk-input uk-border-rounded" />
+                                        <span asp-validation-for="Firstname" class="uk-text-danger"></span>
+                                    </div>
+                                    <div>
+                                        <label class="uk-form-label">نام خانوادگی</label>
+                                        <input asp-for="Lastname" class="uk-input uk-border-rounded" />
+                                        <span asp-validation-for="Lastname" class="uk-text-danger"></span>
+                                    </div>
+                                    <div>
+                                        @if (Model.EmailConfirmed && !string.IsNullOrEmpty(Model.Email))
+                                        {
+                                            <label class="uk-form-label uk-text-success">ایمیل (تایید شده)</label>
+                                            <input asp-for="Email" dir="ltr" class="uk-input uk-border-rounded uk-form-success" />
+                                        }
+                                        else if (string.IsNullOrEmpty(Model.Email))
+                                        {
+                                            <label class="uk-form-label">ایمیل</label>
+                                            <input asp-for="Email" dir="ltr" class="uk-input uk-border-rounded" />
+                                        }
+                                        else if (!Model.EmailConfirmed && !string.IsNullOrEmpty(Model.Email))
+                                        {
+                                            <label class="uk-form-label">ایمیل (تایید نشده)</label>
+                                            <div class="uk-inline uk-display-block">
+                                                <a class="uk-form-icon uk-text-success" uk-icon="icon: check" onclick="$('#SendVerificationEmailAsync').submit()"></a>
+                                                <input asp-for="Email" dir="ltr" class="uk-input uk-border-rounded uk-form-danger" />
+                                            </div>
+                                        }
+                                        <span asp-validation-for="Email" class="uk-text-danger"></span>
+                                    </div>
+                                    <div>
+                                        @if (Model.Birth.HasValue)
+                                        {
+                                            <label class="uk-form-label">تاریخ تولد فعلی: @(new PersianDateTime(Model.Birth).ToShortDateString())</label>
+                                        }
+                                        else
+                                        {
+                                            <label class="uk-form-label">تاریخ تولد فعلی: <span class="uk-text-muted">ثبت نشده است</span></label>
+                                        }
+                                        <input name="dateString" autocomplete="off" readonly class="uk-input uk-border-rounded date-picker" dir="ltr" />
+                                        <span asp-validation-for="Birth" class="uk-text-danger"></span>
+                                    </div>
+                                    <div>
+                                        <label class="uk-form-label">کد ملی</label>
+                                        <input dir="ltr" asp-for="NationalId" class="uk-input uk-border-rounded" />
+                                        <span asp-validation-for="NationalId" class="uk-text-danger"></span>
+                                    </div>
+                                    <div>
+                                        <label class="uk-form-label">تلفن ثابت</label>
+                                        <input dir="ltr" asp-for="Tel" class="uk-input uk-border-rounded" />
+                                        <span asp-validation-for="Tel" class="uk-text-danger"></span>
+                                    </div>
+                                    <div>
+                                        <label class="uk-form-label">جنسیت</label>
+                                        <div class="uk-margin-small uk-grid-small uk-child-width-auto uk-grid">
+                                            <label><input class="uk-radio" type="radio" name="Gender" value="true" @if (Model.Gender) { <text> checked</text> } /> مرد</label>
+                                            <label><input class="uk-radio" type="radio" name="Gender" value="false" @if (!Model.Gender) { <text> checked</text> } /> زن</label>
+                                        </div>
+                                    </div>
+                                    <div class="uk-width-1-1 uk-text-center">
+                                        <div class="uk-padding-small">
+                                            <button type="submit" class="uk-button uk-button-default">ثبت اطلاعات</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

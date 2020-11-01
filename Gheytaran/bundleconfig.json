@@ -1,0 +1,152 @@
+[
+  {
+    "outputFileName": "wwwroot/css/admin.min.css",
+    "inputFiles": [
+      "wwwroot/css/admin.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/css/admin.green.min.css",
+    "inputFiles": [
+      "wwwroot/css/admin.green.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/css/admin.grey.min.css",
+    "inputFiles": [
+      "wwwroot/css/admin.grey.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/css/admin.purple.min.css",
+    "inputFiles": [
+      "wwwroot/css/admin.purple.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/css/admin.red.min.css",
+    "inputFiles": [
+      "wwwroot/css/admin.red.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/css/admin.yellow.min.css",
+    "inputFiles": [
+      "wwwroot/css/admin.yellow.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/css/font.min.css",
+    "inputFiles": [
+      "wwwroot/css/font.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/admin-product.min.js",
+    "inputFiles": [
+      "wwwroot/js/admin-product.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/css/theme.min.css",
+    "inputFiles": [
+      "wwwroot/css/theme.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/css/auth.min.css",
+    "inputFiles": [
+      "wwwroot/css/auth.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/css/profile.min.css",
+    "inputFiles": [
+      "wwwroot/css/profile.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/lib/swiper/js/swiper.min.js",
+    "inputFiles": [
+      "wwwroot/lib/swiper/js/swiper.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/lib/swiper/css/swiper.min.css",
+    "inputFiles": [
+      "wwwroot/lib/swiper/css/swiper.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/home.min.js",
+    "inputFiles": [
+      "wwwroot/js/home.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/product.min.js",
+    "inputFiles": [
+      "wwwroot/js/product.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/format-money.min.js",
+    "inputFiles": [
+      "wwwroot/js/format-money.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/main.min.js",
+    "inputFiles": [
+      "wwwroot/js/main.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/search.min.js",
+    "inputFiles": [
+      "wwwroot/js/search.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/catalog.min.js",
+    "inputFiles": [
+      "wwwroot/js/catalog.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/tag-page.min.js",
+    "inputFiles": [
+      "wwwroot/js/tag-page.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/css/print.min.css",
+    "inputFiles": [
+      "wwwroot/css/print.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/lib/rap-star/rap-star.min.css",
+    "inputFiles": [
+      "wwwroot/lib/rap-star/rap-star.css"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/lib/rap-star/rap-star.min.js",
+    "inputFiles": [
+      "wwwroot/lib/rap-star/rap-star.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/js/checkout.min.js",
+    "inputFiles": [
+      "wwwroot/js/checkout.js"
+    ]
+  },
+  {
+    "outputFileName": "wwwroot/css/pagedlist.min.css",
+    "inputFiles": [
+      "wwwroot/css/pagedlist.css"
+    ]
+  }
+]

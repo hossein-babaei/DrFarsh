@@ -1,0 +1,159 @@
+﻿@using X.PagedList
+@using X.PagedList.Mvc.Core
+@inject Helpers.ILinkTools _linkTools
+
+@{
+    ViewData["Panel"] = false;
+    var data = ViewBag.data as IPagedList<Blog>;
+    var config = (BlogConfigVM)ViewData["config"];
+}
+@section Meta{
+    <meta name="robots" content="index, follow" />
+    <meta name="description" content="@config.Description" />
+    <title>@config.Title</title>
+    @if (data.HasPreviousPage && !data.IsFirstPage)
+    {
+        <link rel="prev" href="@config.Domain/blog?page=@(data.PageNumber - 1)" />
+    }
+    @if (data.HasNextPage && !data.IsLastPage)
+    {
+        <link rel="next" href="@config.Domain/blog?page=@(data.PageNumber + 1)" />
+    }
+    <link rel="canonical" href="@config.Domain/blog?page=@data.PageNumber" />
+}
+@section Scripts{
+    <script src="~/lib/jquery-unobtrusive-ajax/jquery.unobtrusive-ajax.min.js"></script>
+    <script src="~/lib/uikit/js/components/notification.min.js"></script>
+    <script src="~/lib/clamp/clamp.min.js"></script>
+    <script>
+        $('.blog-list-card p').each(function (i, e) {
+            $clamp(e, { clamp: 4 });
+        });
+        $('#blog-filter form').on('submit', function (e) {
+            e.preventDefault();
+            search();
+        });
+        function search() {
+            $.ajax({
+                type: 'POST',
+                url: '/home/blog-search',
+                data: $('#blog-filter form').serialize(),
+                dataType: 'html',
+                beforeSend: function () {
+                    $('#preloader').fadeIn();
+                },
+                success: function (r) {
+                    $('#append').html(r);
+                },
+                error: function (xhr, ajaxOptions, thrownError) {
+                    UIkit.notification({ message: xhr.responseText, status: 'danger', pos: 'bottom-center', timeout: 15000 });
+                },
+                complete: function () {
+                    $('#preloader').fadeOut();
+                }
+            });
+        }
+    </script>
+}
+<div class="uk-container uk-container-large">
+    <div class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+
+        <div>
+            <ul class="uk-breadcrumb">
+                <li><a asp-action="Index" asp-controller="Home">صفحه اصلی</a></li>
+                <li><span>بلاگ</span></li>
+            </ul>
+        </div>
+
+        <div>
+            <div class="rad-ten bg-w uk-padding-small uk-box-shadow-small">
+                <div class="uk-grid-medium uk-flex-middle" data-uk-grid>
+                    <div class="uk-width-1-1 uk-width-1-2@m">
+                        <h1 class="xl">پست های وبلاگ</h1>
+                    </div>
+                    <div id="blog-filter" class="uk-width-1-1 uk-width-1-2@m">
+                        <form autocomplete="off" class="uk-grid-medium" data-uk-grid>
+                            <div class="uk-position-relative uk-width-expand">
+                                <input name="key" class="uk-input rad-ten" placeholder="موضوع مورد نظر..." />
+                                <span data-uk-search-icon role="button" onclick="search()"></span>
+                            </div>
+                            <div class="uk-width-auto">
+                                <select name="order" class="uk-select rad-ten">
+                                    <option value="0">نزولی</option>
+                                    <option value="1" selected="selected">صعودی</option>
+                                </select>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="append">
+            @if (data.TotalItemCount > 0)
+            {
+                <div class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+                    @foreach (var item in data)
+                    {
+                        string encodedTitle = _linkTools.EncodePersianLink(item.Title.Trim());
+                        <div>
+                            <div class="uk-card uk-card-default blog-list-card rad-ten uk-overflow-hidden uk-child-width-1-1 uk-grid-collapse" data-uk-grid>
+                                <div class="uk-width-1-2@s uk-width-2-5@m uk-card-media-right uk-cover-container">
+                                    <img data-src="/img/blog/@item.Image" alt="@item.Title" data-uk-img data-uk-cover>
+                                    <canvas width="900" height="470"></canvas>
+                                </div>
+                                <div class="uk-width-1-2@s uk-width-3-5@m">
+                                    <div class="uk-card-body">
+                                        <h3 class="uk-card-title uk-text-truncate">@item.Title</h3>
+                                        <div>
+                                            <div class="uk-grid-small uk-child-width-auto uk-text-light" data-uk-grid>
+                                                <div>
+                                                    <span class="uk-margin-small-left main-color" data-uk-icon="icon: user; ratio: 0.7"></span>
+                                                    <span class="xs">@item.ApplicationUser.Firstname @item.ApplicationUser.Lastname</span>
+                                                </div>
+                                                <div>
+                                                    <span class="uk-margin-small-left main-color" data-uk-icon="icon: calendar; ratio: 0.7"></span>
+                                                    <span class="xs" dir="ltr">@(new PersianDateTime(item.Date).ToShortDateString())</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <p class="uk-text-light uk-text-justify sm">@item.Description</p>
+                                        <div class="uk-text-center uk-text-left@s">
+                                            <a asp-action="BlogDetail" asp-controller="Home" asp-route-id="@item.Id" asp-route-title="@encodedTitle" class="uk-button uk-button-primary rad-ten">بیشتر بخوانید</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    @if (data.PageCount > 1)
+                    {
+                        <div class="uk-width-1-1">
+                            <div class="uk-text-center bg-w rad-ten uk-padding-small uk-box-shadow-small " dir="ltr">
+                                @Html.PagedListPager(data, page => Url.Action("Blog", "Home", new { page = page }))
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="uk-padding rad-ten bg-w uk-overflow-hidden uk-box-shadow-small">
+                    <div class="uk-grid-medium uk-child-width-1-1 uk-flex-center uk-flex-middle uk-text-center" data-uk-grid data-uk-height-viewport="offset-top: true; offset-bottom: 13">
+                        <div class="uk-animation-toggle">
+                            <span id="box-icon">
+                                <span class="uk-display-inline-block"><img class="uk-animation-stroke" src="/img/alert.svg" alt="هشدار" data-uk-svg="stroke-animation: true" /></span>
+                            </span>
+                        </div>
+                        <div>
+                            <h3 class="no-margin main-color uk-text-bold">نتیجه ای یافت نشد!</h3>
+                        </div>
+                        <div>
+                            <a asp-action="Index" asp-controller="Home" class="uk-button uk-button-primary rad-ten xl">بازگشت به فروشگاه</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

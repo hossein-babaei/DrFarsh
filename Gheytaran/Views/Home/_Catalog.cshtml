@@ -1,0 +1,80 @@
+﻿@using Helpers
+@inject ILinkTools _linkTools
+@using X.PagedList
+@using X.PagedList.Mvc.Core
+
+@{
+    var data = ViewBag.data as IPagedList<HomeProductVM>;
+    Calculator calculator = new Calculator();
+}
+<input id="total-count" value="@data.TotalItemCount" type="hidden" />
+@if (data.TotalItemCount > 0)
+{
+    <div class="uk-grid-collapse uk-child-width-1-2 uk-child-width-1-4@m uk-grid-match" data-uk-grid>
+        @foreach (var item in data)
+        {
+            string titleLink = _linkTools.EncodePersianLink(item.Title);
+            <a class="uk-display-block uk-position-relative" title="@item.Title" asp-action="Product" asp-route-id="@item.Id" asp-route-title="@titleLink">
+                <div class="product-box uk-box-shadow-hover-medium">
+                    <div class="uk-text-center">
+                        <img data-src="/img/product/@item.Id/md-@item.Picture" alt="@item.Title" data-uk-img />
+                    </div>
+                    <div class="prd-title">
+                        <p class="uk-text-bold ttl sm">@item.Title</p>
+                        <p class="uk-text-muted uk-text-light uk-margin-remove xs">@item.Size</p>
+                    </div>
+                    @if (item.Stock == 0)
+                    {
+                        <div class="uk-heading-line uk-text-center"><span class="main-color">اتمام موجودی</span></div>
+                    }
+                    else
+                    {
+                        if (item.Discount > 0)
+                        {
+                            var discount = calculator.CalcDiscount(item.Price, item.Discount);
+                            <div class="uk-text-left">
+                                <span class="off-badge">@item.Discount%</span>
+                                <span class="uk-text-muted uk-text-light price line-through">@item.Price.ToString("N0") <span class="uk-visible@m">تومان</span></span>
+                            </div>
+                            <div class="main-color uk-text-left uk-text-bold">
+                                <span class="price">@((item.Price - discount).ToString("N0")) تومان</span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="main-color uk-text-left uk-text-bold">
+                                <span class="price">@item.Price.ToString("N0") تومان</span>
+                            </div>
+                        }
+                    }
+                </div>
+            </a>
+        }
+        @if (data.PageCount > 1)
+        {
+            <div class="uk-width-1-1">
+                <div class="uk-text-center bg-w rad-ten uk-padding-small uk-box-shadow-small " dir="ltr">
+                    @Html.PagedListPager(data, page => Url.Action("Catalog", "Home", new { p = page, val = ViewBag.val, sort = ViewBag.sort, size = ViewBag.size, keyword = ViewBag.keyword, stock = ViewBag.stock, brand = ViewBag.brand }), X.PagedList.Mvc.Core.Common.PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "append" }))
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="uk-padding">
+        <div class="uk-grid-medium uk-child-width-1-1 uk-flex-center uk-flex-middle uk-text-center" data-uk-grid data-uk-height-viewport="offset-top: true; offset-bottom: 13">
+            <div class="uk-animation-toggle">
+                <span id="box-icon">
+                    <span class="uk-display-inline-block"><img class="uk-animation-stroke" src="/img/alert.svg" alt="هشدار" data-uk-svg="stroke-animation: true" /></span>
+                </span>
+            </div>
+            <div>
+                <h3 class="no-margin main-color uk-text-bold">نتیجه ای یافت نشد!</h3>
+            </div>
+            <div>
+                <a asp-action="Index" asp-controller="Home" class="uk-button uk-button-primary rad-ten xl">بازگشت به فروشگاه</a>
+            </div>
+        </div>
+    </div>
+}

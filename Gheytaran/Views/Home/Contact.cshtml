@@ -1,0 +1,122 @@
+﻿@model ContactUs
+@using reCAPTCHA.AspNetCore
+@using reCAPTCHA.AspNetCore.Versions
+@using Microsoft.Extensions.Options
+@inject IOptions<RecaptchaSettings> RecaptchaSettings
+
+@{
+    ViewData["Panel"] = false;
+    var data = (ContactUsVM)ViewData["Content"];
+}
+@section Meta{
+    <title>@data.Title</title>
+    <meta name="description" content="@data.Description" />
+}
+@section Scripts{
+    <script src="~/lib/jquery/jquery.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+}
+<div class="uk-container uk-container-large">
+    <div class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+        <div>
+            <div class="pg-box uk-box-shadow-medium">
+                <div class="box-head">
+                    <h5 class="text900 pg-title">تماس با ما</h5>
+                </div>
+                <div class="body">
+                    <form method="post" autocomplete="off" asp-action="Contact" class="uk-grid-medium uk-child-width-1-1 uk-child-width-1-2@m" data-uk-grid>
+                        <div class="uk-width-1-1">
+                            <h1 class="uk-h5 uk-text-light">برای پیگیری یا سوال درباره سفارش و ارسال پیام بهتر است از فرم زیر استفاده کنید.</h1>
+                        </div>
+                        <div>
+                            <span class="label">
+                                <span class="uk-text-top" data-uk-icon="icon: quote-right; ratio: 0.9"></span>
+                                <label class="uk-form-label main-color uk-text-bold" asp-for="Subject"></label>
+                            </span>
+                            <input asp-for="Subject" class="uk-border-rounded hb-input" />
+                            <span asp-validation-for="Subject" class="uk-text-danger xs"></span>
+                        </div>
+                        <div>
+                            <span class="label">
+                                <span class="uk-text-top" data-uk-icon="icon: user; ratio: 0.9"></span>
+                                <label class="uk-form-label main-color uk-text-bold" asp-for="FullName"></label>
+                            </span>
+                            <input asp-for="FullName" class="uk-border-rounded hb-input" />
+                            <span asp-validation-for="FullName" class="uk-text-danger xs"></span>
+                        </div>
+                        <div>
+                            <span class="label">
+                                <span class="uk-text-top" data-uk-icon="icon: mail; ratio: 0.9"></span>
+                                <label class="uk-form-label main-color uk-text-bold" asp-for="Email"></label>
+                            </span>
+                            <input asp-for="Email" dir="ltr" class="uk-border-rounded hb-input" />
+                            <span asp-validation-for="Email" class="uk-text-danger xs"></span>
+                        </div>
+                        <div>
+                            <span class="label">
+                                <span class="uk-text-top" data-uk-icon="icon: phone; ratio: 0.9"></span>
+                                <label class="uk-form-label main-color uk-text-bold" asp-for="PhoneNumber"></label>
+                            </span>
+                            <input asp-for="PhoneNumber" dir="ltr" class="uk-border-rounded hb-input" />
+                            <span asp-validation-for="PhoneNumber" class="uk-text-danger xs"></span>
+                        </div>
+                        <div class="uk-width-1-1">
+                            <span class="label">
+                                <span class="uk-text-top" data-uk-icon="icon: pencil; ratio: 0.9"></span>
+                                <label class="uk-form-label main-color uk-text-bold" asp-for="Message"></label>
+                            </span>
+                            <textarea asp-for="Message" class="uk-border-rounded hb-textarea" rows="3"></textarea>
+                            <span asp-validation-for="Message" class="uk-text-danger xs"></span>
+                        </div>
+                        <div class="uk-width-1-1">
+                            <div class="uk-text-left">
+                                <button class="uk-button uk-button-primary hb-button">ثبت پیغام و ارسال</button>
+                            </div>
+                        </div>
+                        @(Html.Recaptcha<RecaptchaV3HiddenInput>(RecaptchaSettings?.Value, new RecaptchaV3HiddenInput { Language = "fa", Settings = RecaptchaSettings?.Value }))
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="pg-box uk-box-shadow-medium">
+                <div class="box-head">
+                    <h5 class="text900 pg-title">اطلاعات تماس</h5>
+                </div>
+                <div class="body">
+                    <div class="uk-grid-medium uk-grid-divider uk-child-width-1-1 uk-child-width-1-2@m uk-grid-match" data-uk-grid>
+                        <div>
+                            <div class="uk-grid-medium uk-child-width-1-1 uk-text-right" data-uk-grid>
+                                <div class="uk-width-3-5@m">
+                                    <span class="main-color uk-margin-small-left" data-uk-icon="icon: location"></span>
+                                    <h5 class="uk-text-bold uk-display-inline-block uk-margin-remove">آدرس دفتر مرکزی</h5>
+                                    <p class="uk-text-light sm">@data.Address</p>
+                                </div>
+                                <div class="uk-width-2-5@m">
+                                    <span class="main-color uk-margin-small-left" data-uk-icon="icon: mail"></span>
+                                    <h5 class="uk-text-bold uk-display-inline-block uk-margin-remove">آدرس ایمیل</h5>
+                                    <p class="uk-text-light yekan-en sm" dir="ltr">@data.Email</p>
+                                </div>
+                                <div class="uk-width-3-5@m">
+                                    <span class="main-color uk-margin-small-left" data-uk-icon="icon: receiver"></span>
+                                    <h5 class="uk-text-bold uk-display-inline-block uk-margin-remove">شماره تماس</h5>
+                                    <p class="uk-text-light sm" dir="ltr">@data.Tel</p>
+                                </div>
+                                <div class="uk-width-2-5@m">
+                                    <span class="main-color uk-margin-small-left" data-uk-icon="icon: instagram"></span>
+                                    <h5 class="uk-text-bold uk-display-inline-block uk-margin-remove">صفحه اینستاگرام</h5>
+                                    <p class="uk-text-light yekan-en sm" dir="ltr">@data.Instagram</p>
+                                </div>
+                            </div>
+                            <hr />
+                            <div align="justify" class="uk-text-light sm">@Html.Raw(data.Content)</div>
+                        </div>
+                        <div class="uk-flex-first uk-flex-last@m">
+                            <iframe class="uk-width-1-1 uk-box-shadow-medium" src="@data.MapUrl" frameborder="0" style="border:0;" allowfullscreen="true" aria-hidden="false" tabindex="0"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

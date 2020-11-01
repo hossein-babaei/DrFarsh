@@ -1,0 +1,138 @@
+﻿@using X.PagedList
+@using X.PagedList.Mvc.Core
+
+@{
+    ViewData["pageId"] = 5;
+    ViewData["Panel"] = true;
+    var data = ViewBag.data as IPagedList<WishlistVM>;
+}
+@section Meta{
+    <title>لیست علاقه مندی ها - فروشگاه اینترنتی دکتر فرش</title>
+}
+@section Links{
+    <environment include="Development">
+        <link href="~/css/profile.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/fontawesome/css/all.css" rel="stylesheet" />
+    </environment>
+    <environment exclude="Development">
+        <link href="~/css/profile.min.css" rel="stylesheet" asp-append-version="true" />
+        <link href="~/fontawesome/css/all.min.css" rel="stylesheet" />
+    </environment>
+    <link href="~/css/pagedlist.min.css" rel="stylesheet" asp-append-version="true" />
+}
+@section Scripts{
+    <script src="~/lib/jquery/jquery.min.js"></script>
+    <script src="~/lib/sticky-sidebar/resize-sensor.min.js"></script>
+    <script src="~/lib/sticky-sidebar/sticky-sidebar.min.js"></script>
+    <script>
+        var sidebar = new StickySidebar('#sidebar', {
+            containerSelector: '#main-content',
+            innerWrapperSelector: '.sidebar__inner',
+            topSpacing: 40,
+            bottomSpacing: 40
+        });
+        function remove(id) {
+            $('#delete-modal input').val(id);
+            UIkit.modal('#delete-modal').show();
+        }
+        $('.box.uk-position-relative').hover(function () {
+            $(this).find('.delete').fadeIn(150);
+        }, function () {
+            $(this).find('.delete').fadeOut(150);
+        });
+    </script>
+}
+<style>
+    .box .delete {
+        padding: 4px;
+        color: #fff;
+        background: #f00;
+        border-radius: 50%;
+        border: 3px solid #fff;
+        top: 5px;
+        left: 5px;
+        cursor: pointer;
+        display: none;
+    }
+</style>
+<div class="uk-container uk-container-large">
+    <div id="main-content" class="uk-grid-collapse main" uk-grid>
+
+        <partial name="_ProfileSidebar" />
+
+        <div id="content" class="content uk-width-expand">
+            <div class="sm-btn-menu uk-text-center sm pointer uk-box-shadow-small uk-hidden@m" uk-toggle="target: #offcanvas-profile" uk-sticky="">منوی پنل کاربری</div>
+            <div class="box">
+                <div class="header">
+                    لیست علاقه مندی ها
+                    @if (data.TotalItemCount > 0)
+                    {
+                        <span class="md">( نمایش @data.FirstItemOnPage الی @data.LastItemOnPage &ensp; از &ensp; @data.TotalItemCount کالا )</span>
+                    }
+                </div>
+                <div class="body">
+                    @if (data.Count() == 0)
+                    {
+                        <div class="box uk-padding">
+                            <div class="uk-grid-large uk-text-center uk-child-width-1-1" uk-grid>
+                                <div><i class="fas fa-4x fa-exclamation-triangle uk-text-primary"></i></div>
+                                <div>
+                                    <h2>محصولی در لیست علاقه مندی های شما وجود ندارد.</h2>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="uk-grid-small uk-grid-match uk-child-width-1-1@s uk-child-width-1-2@m" uk-grid>
+                            @foreach (var item in data)
+                            {
+                                <div>
+                                    <div class="box uk-position-relative" style="padding:30px 20px">
+
+                                        <span class="delete uk-position-absolute" uk-icon="close" onclick="remove(@item.Id)" uk-tooltip="title: حذف محصول; delay: 200; animation: uk-animation-scale-up; duration: 300"></span>
+
+                                        <div class="uk-grid-small uk-flex uk-flex-middle" uk-grid>
+                                            <div class="uk-width-1-4">
+                                                <img class="uk-border-rounded" data-src="/img/product/@item.ProductId/sm-@item.Picture" uk-img />
+                                            </div>
+                                            <div class="uk-width-3-4">
+                                                <p class="uk-margin-medium-bottom">@item.Title</p>
+                                                <div class="uk-width-1-1 uk-grid-collapse uk-child-width-1-2" uk-grid>
+                                                    <div class="uk-text-danger"><span class="samim">@item.Price.ToString("N0")</span> تومان</div>
+                                                    <div class="uk-text-left">
+                                                        <a asp-action="Product" asp-controller="Home" asp-route-id="@item.ProductId" class="uk-button uk-button-primary uk-button-small">مشاهده محصول</a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            @if (data.PageCount > 1)
+                            {
+                                <div class="uk-width-1-1">
+                                    <div class="uk-text-center box" dir="ltr">
+                                        @Html.PagedListPager(data, page => Url.Action("Wishlist", new { pageNumber = page }))
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="delete-modal" class="uk-flex-top" uk-modal>
+    <div class="uk-modal-dialog uk-modal-body uk-text-center uk-margin-auto-vertical">
+        <form id="delete-form" method="post" asp-action="DeleteWishItem" asp-controller="Profile">
+            <input type="hidden" name="id" />
+            <h3>آیا از حذف این مورد اطمینان دارید؟</h3>
+            <div class="uk-modal-footer uk-text-center">
+                <button class="uk-button uk-button-primary" onclick="$('#delete-form').submit()" type="button">بلی</button>
+                <button class="uk-button uk-button-danger uk-modal-close" type="button">خیر</button>
+            </div>
+        </form>
+    </div>
+</div>

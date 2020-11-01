@@ -1,0 +1,74 @@
+﻿@model IEnumerable<Attr>
+@{
+    ViewData["pageId"] = 7;
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    int productId = (int)ViewData["productId"];
+    var productAttr = (List<ProductAttr>)ViewData["productAttr"];
+    ViewData["Title"] = $"ویژگی های محصول ({ViewData["productTitle"].ToString()})";
+}
+<style>
+    .star {
+        position: absolute;
+        color: #ff0000;
+        top: 2px;
+        right: 2px;
+        display: none;
+        font-size: 14px
+    }
+
+        .star.active {
+            display: block;
+        }
+</style>
+<div class="uk-grid-collapse uk-child-width-1-1@s uk-margin-bottom" uk-grid>
+    <div class="uk-width-auto@m">
+        <ul class="uk-breadcrumb">
+            <li><a asp-action="Index" asp-controller="Admin">داشبورد</a></li>
+            <li><a asp-action="Product" asp-controller="Admin">مدیریت محصولات</a></li>
+            <li><span>@ViewData["Title"]</span></li>
+        </ul>
+    </div>
+    <div class="uk-width-expand@m uk-flex uk-flex-left"></div>
+</div>
+<div class="box">
+    <form asp-action="ProductAttr" asp-controller="Admin" method="post">
+        <p class="uk-position-relative uk-padding-small uk-text-light sm"><span class="star fas fa-ban active"></span> این علامت نشان دهنده این است که  شما برای ویژگی کنار این علامت مقداری را انتخاب ننموده اید.</p>
+        <ul class="uk-list uk-list-striped">
+            @foreach (var item in Model)
+            {
+                int val = 0;
+                int valId = 0;
+                var value = productAttr.Where(a => a.AttrId.Equals(item.Id)).SingleOrDefault();
+                if (value != null)
+                {
+                    val = value.ValueId;
+                    valId = value.Id;
+                }
+                <li class="uk-position-relative">
+                    <span class="star fas fa-ban @if (val == 0) { <text>active</text> }"></span>
+                    <div class="uk-grid-large" uk-grid>
+                        <div class="uk-width-expand uk-form-horizontal">
+                            <label class="uk-form-label">@item.Title</label>
+                            <div class="uk-form-controls">
+                                <select name="Value[]" class="uk-select uk-form-small uk-border-rounded">
+                                    @if (val == 0)
+                                    {
+                                        <option value="0" selected="selected">لطفا یکی از مقادیر را انتخاب کنید...</option>
+                                    }
+                                    @foreach (var item3 in item.AttrValues.OrderBy(a => a.Sort))
+                                    {
+                                        <!option value="@valId-@item.Id-@productId-@item3.Id" @if (item3.Id == val) { <text> selected="selected" </text> }>@item3.Value</!option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                        <div class="uk-width-auto">
+                            <a asp-action="AttrValue" asp-controller="Admin" asp-route-attrId="@item.Id" target="_blank" class="uk-button uk-button-primary uk-button-small">مقادیر پیش فرض</a>
+                        </div>
+                    </div>
+                </li>
+            }
+        </ul>
+        <div class="uk-margin-top"><button type="submit" class="uk-button uk-button-primary">ارسال اطلاعات</button></div>
+    </form>
+</div>

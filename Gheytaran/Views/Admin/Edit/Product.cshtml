@@ -1,0 +1,144 @@
+﻿@model Product
+
+@{
+    ViewData["pageId"] = 12;
+    ViewData["Title"] = $"ویرایش محصول {Model.Title}";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var brands = (List<Brand>)ViewData["Brand"];
+    var cat = (List<Category>)ViewData["Category"];
+    var relateds = (List<ProductRelated>)ViewData["Related"];
+}
+@section Links{
+    <link href="~/lib/select2/select2.min.css" rel="stylesheet" />
+}
+@section Scripts {
+    <script src="~/lib/select2/select2.full.min.js"></script>
+    <script src="~/lib/ckeditor/ckeditor.js"></script>
+    <script>
+        CKEDITOR.replace('Introduction', {
+            customConfig: '/lib/ckeditor/Config.js'
+        });
+        $(document).ready(function () {
+            $('#BrandId').select2({ width: '100%' })
+            $('#CategoryId').select2({ width: '100%' });
+            $('#ProductRelatedId').select2({ width: '100%' });
+        });
+        function submit() {
+            if ($('#ProductRelatedId').val() >= 0) {
+                if ($('#CategoryId').val() > 0) {
+                    if ($('#BrandId').val() > 0) {
+                        if ($('#create-form').valid() == true) {
+                            $('#create-form').submit();
+                        }
+                    } else {
+                        UIkit.notification({ message: 'لطفا برند محصول را انتخاب کنید.', status: 'danger', pos: 'bottom-center', timeout: 5000 });
+                    }
+                } else {
+                    UIkit.notification({ message: 'لطفا دسته محصول را انتخاب کنید.', status: 'danger', pos: 'bottom-center', timeout: 5000 });
+                }
+            } else {
+                UIkit.notification({ message: 'لطفا محصولات مرتبط را انتخاب کنید.', status: 'danger', pos: 'bottom-center', timeout: 5000 });
+            }
+        }
+    </script>
+}
+<div class="uk-grid-collapse uk-child-width-1-1@s uk-margin-bottom" uk-grid>
+    <div class="uk-width-auto@m">
+        <ul class="uk-breadcrumb">
+            <li><a asp-action="Index" asp-controller="Admin">داشبورد</a></li>
+            <li><a asp-action="Product" asp-controller="Admin">محصولات</a></li>
+            <li><span>@ViewData["Title"]</span></li>
+        </ul>
+    </div>
+    <div class="uk-width-expand@m uk-flex uk-flex-left"></div>
+</div>
+<form id="create-form" asp-action="EditProduct" method="post">
+    <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+    <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+        <div>
+            <div class="box">
+                <div class="uk-grid-small uk-child-width-1-1@s uk-child-width-1-2@m" uk-grid>
+                    <div class="uk-width-1-1">
+                        <label asp-for="CategoryId" class="uk-form-label"></label>
+                        <select asp-for="CategoryId" class="uk-select uk-border-rounded">
+                            @foreach (var c in cat.Where(a => !a.IsLastNode))
+                            {
+                                <optgroup label="@c.Name">
+                                    @foreach (var cc in cat.Where(a => a.ParentId.Equals(c.Id)))
+                                    {
+                                        <!option value="@cc.Id" @if (Model.CategoryId.Equals(cc.Id)) { <text> selected="selected" </text> }>@cc.Name</!option>
+                                    }
+                                </optgroup>
+                            }
+                        </select>
+                        <span asp-validation-for="CategoryId" class="uk-text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Title" class="uk-form-label"></label>
+                        <input asp-for="Title" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="Title" class="uk-text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Subtitle" class="uk-form-label"></label>
+                        <input asp-for="Subtitle" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="Subtitle" class="uk-text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="box">
+                <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+                    <div>
+                        <label asp-for="MetaDesc" class="uk-form-label"></label>
+                        <input asp-for="MetaDesc" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="MetaDesc" class="uk-text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="IndexMeta" class="uk-form-label"></label>
+                        <div class="uk-margin-small uk-grid-small uk-child-width-auto uk-grid">
+                            <label><input class="uk-radio" type="radio" name="IndexMeta" value="true" @if (Model.IndexMeta) { <text>checked</text>} /> ایندکس شود</label>
+                            <label><input class="uk-radio" type="radio" name="IndexMeta" value="false" @if (!Model.IndexMeta) { <text>checked</text>} /> ایندکس نشود</label>
+                        </div>
+                        <span asp-validation-for="IndexMeta" class="uk-text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="box">
+                <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+                    <div>
+                        <label class="uk-form-label">برند محصول</label>
+                        <select asp-for="BrandId" class="uk-select uk-border-rounded">
+                            @foreach (var item in brands)
+                            {
+                                <!option value="@item.Id" @if (Model.BrandId.Equals(item.Id)) { <text> selected="selected" </text> }>@item.Title</!option>
+                            }
+                        </select>
+                    </div>
+                    <div>
+                        <label class="uk-form-label">محصولات مرتبط</label>
+                        <select asp-for="ProductRelatedId" class="uk-select uk-border-rounded">
+                            <!option value="0" @if (Model.ProductRelatedId.Equals(0)) { <text> selected="selected" </text> }>بدون ارتباط</!option>
+                            @foreach (var item in relateds)
+                            {
+                                <!option value="@item.Id" @if (Model.ProductRelatedId.Equals(item.Id)) { <text> selected="selected" </text> }>@item.Title</!option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="box">
+                <label asp-for="Introduction" class="uk-form-label"></label>
+                <textarea asp-for="Introduction" class="uk-border-rounded"></textarea>
+                <span asp-validation-for="Introduction" class="uk-text-danger"></span>
+            </div>
+        </div>
+    </div>
+</form>
+<div class="uk-text-center uk-margin-medium-top">
+    <button class="uk-button uk-button-primary" type="button" onclick="submit()">ثبت محصول</button>
+</div>

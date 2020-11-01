@@ -1,0 +1,21 @@
+﻿@model List<Brand>
+<div class="product-slider-head uk-grid-small" data-uk-grid>
+    <div class="uk-width-expand">
+        <h2 class="uk-h5 uk-text-bold">برندهای ویژه</h2>
+    </div>
+</div>
+<div id="brands" class="uk-box-shadow-small">
+    <div class="swiper-container">
+        <div class="swiper-wrapper uk-flex uk-flex-middle">
+            @foreach (var item in Model)
+            {
+                <a class="swiper-slide brand-slide uk-display-block uk-position-relative" title="@item.Title" href="#">
+                    <div class="uk-text-center">
+                        <img class="swiper-lazy home-brand-pic" data-src="/img/brand/@item.Picture" alt="@item.Title" />
+                        <div class="swiper-lazy-preloader"></div>
+                    </div>
+                </a>
+            }
+        </div>
+    </div>
+</div>

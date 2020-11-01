@@ -1,0 +1,76 @@
+﻿@model IEnumerable<ProductVariants>
+
+@{
+    ViewData["pageId"] = 11;
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var productDetail = (Product)ViewData["ProductDetail"];
+    ViewData["Title"] = $"افزودن سایز و قیمت {productDetail.Title}";
+}
+@section Scripts{
+    <script>
+        function create(id) {
+            preloader();
+            $.get('@Url.Action("CreateProductVariant")', { 'productId' : @productDetail.Id }, function (r) {
+                $('#create-modal').html(r);
+                UIkit.modal('#create-modal').show();
+            }, 'html').then(function () {
+                parseValidator('#create-form');
+                preloader();
+            });
+        }
+        function edit(id) {
+            preloader();
+            $.get('@Url.Action("EditProductVariant")', { 'id': id, 'productId' : @productDetail.Id }, function (r) {
+                $('#edit-modal').html(r);
+                UIkit.modal('#edit-modal').show();
+            }, 'html').then(function () {
+                parseValidator('#edit-form');
+                preloader();
+            });
+        }
+    </script>
+}
+<div class="uk-grid-collapse uk-child-width-1-1@s uk-margin-bottom" uk-grid>
+    <div class="uk-width-auto@m">
+        <ul class="uk-breadcrumb">
+            <li><a asp-action="Index" asp-controller="Admin">داشبورد</a></li>
+            <li><span>@ViewData["Title"]</span></li>
+        </ul>
+    </div>
+    <div class="uk-width-expand@m uk-flex uk-flex-left">
+        <a class="uk-button uk-button-primary" onclick="create()">افزودن جدید</a>
+    </div>
+</div>
+<div id="append" class="box">
+    <div class="uk-overflow-auto">
+        <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-table-middle">
+            <thead>
+                <tr>
+                    <th width="50">@Html.DisplayNameFor(a => a.Sort)</th>
+                    <th>@Html.DisplayNameFor(a => a.SizeId)</th>
+                    <th>@Html.DisplayNameFor(a => a.Price)</th>
+                    <th>@Html.DisplayNameFor(a => a.Discount)</th>
+                    <th>@Html.DisplayNameFor(a => a.Stock)</th>
+                    <th>@Html.DisplayNameFor(a => a.SalesCount)</th>
+                    <th width="50">ویرایش</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr class="uk-text-center sm">
+                        <td>@item.Sort</td>
+                        <td>@item.Size.Title</td>
+                        <td>@item.Price.ToString("N0")</td>
+                        <td>@item.Discount</td>
+                        <td>@item.Stock</td>
+                        <td>@item.SalesCount</td>
+                        <td><a class="uk-button uk-button-primary uk-button-small" onclick="edit(@item.Id)"><i class="far fa-edit"></i></a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<div id="edit-modal" uk-modal="bg-close: false"></div>
+<div id="create-modal" uk-modal="bg-close: false"></div>

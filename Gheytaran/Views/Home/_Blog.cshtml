@@ -1,0 +1,72 @@
+﻿@using X.PagedList
+@using X.PagedList.Mvc.Core
+@inject Helpers.ILinkTools _linkTools
+
+@{
+    var data = ViewBag.data as IPagedList<Blog>;
+}
+
+@if (data.TotalItemCount > 0)
+{
+    <div class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+        @foreach (var item in data)
+        {
+            string encodedTitle = _linkTools.EncodePersianLink(item.Title.Trim());
+            <div>
+                <div class="uk-card uk-card-default blog-list-card rad-ten uk-overflow-hidden uk-child-width-1-1 uk-grid-collapse" data-uk-grid>
+                    <div class="uk-width-1-2@s uk-width-2-5@m uk-card-media-right uk-cover-container">
+                        <img data-src="/img/blog/@item.Image" alt="@item.Title" data-uk-img data-uk-cover>
+                        <canvas width="900" height="470"></canvas>
+                    </div>
+                    <div class="uk-width-1-2@s uk-width-3-5@m">
+                        <div class="uk-card-body">
+                            <h3 class="uk-card-title uk-text-truncate">@item.Title</h3>
+                            <div>
+                                <div class="uk-grid-small uk-child-width-auto uk-text-light" data-uk-grid>
+                                    <div>
+                                        <span class="uk-margin-small-left main-color" data-uk-icon="icon: user; ratio: 0.7"></span>
+                                        <span class="xs">@item.ApplicationUser.Firstname @item.ApplicationUser.Lastname</span>
+                                    </div>
+                                    <div>
+                                        <span class="uk-margin-small-left main-color" data-uk-icon="icon: calendar; ratio: 0.7"></span>
+                                        <span class="xs" dir="ltr">@(new PersianDateTime(item.Date).ToShortDateString())</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="uk-text-light uk-text-justify sm">@item.Description</p>
+                            <div class="uk-text-center uk-text-left@s">
+                                <a asp-action="BlogDetail" asp-controller="Home" asp-route-id="@item.Id" asp-route-title="@encodedTitle" class="uk-button uk-button-primary rad-ten">بیشتر بخوانید</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        @if (data.PageCount > 1)
+        {
+            <div class="uk-width-1-1">
+                <div class="uk-text-center bg-w rad-ten uk-padding-small uk-box-shadow-small " dir="ltr">
+                    @Html.PagedListPager(data, page => Url.Action("BlogSearch", "Home", new { page = page, key = ViewBag.key, order = ViewBag.order }), X.PagedList.Mvc.Core.Common.PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "append" }))
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="uk-padding rad-ten bg-w uk-overflow-hidden uk-box-shadow-small">
+        <div class="uk-grid-medium uk-child-width-1-1 uk-flex-center uk-flex-middle uk-text-center" data-uk-grid data-uk-height-viewport="offset-top: true; offset-bottom: 13">
+            <div class="uk-animation-toggle">
+                <span id="box-icon">
+                    <span class="uk-display-inline-block"><img class="uk-animation-stroke" src="/img/alert.svg" alt="هشدار" data-uk-svg="stroke-animation: true" /></span>
+                </span>
+            </div>
+            <div>
+                <h3 class="no-margin main-color uk-text-bold">نتیجه ای یافت نشد!</h3>
+            </div>
+            <div>
+                <a asp-action="Blog" asp-controller="Home" class="uk-button uk-button-primary rad-ten xl">ریست جستجو</a>
+            </div>
+        </div>
+    </div>
+}

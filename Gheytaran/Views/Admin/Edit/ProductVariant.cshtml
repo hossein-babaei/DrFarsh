@@ -1,0 +1,52 @@
+﻿@model ProductVariants
+@{ 
+    var sizeList = (List<Size>)ViewData["Size"];
+}
+<div class="uk-modal-dialog">
+    <div class="uk-modal-header uk-light">
+        <h2 class="uk-modal-title">فرم ویرایش</h2>
+    </div>
+    <div class="uk-modal-body">
+        <form id="edit-form" asp-action="EditProductVariant" method="post">
+            <input asp-for="Id" type="hidden" />
+            <input asp-for="ProductId" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+            <div class="uk-grid-small uk-child-width-1-1 uk-child-width-1-2@m" uk-grid>
+                <div class="uk-width-1-1">
+                    <label asp-for="SizeId" class="uk-form-label"></label>
+                    <select asp-for="SizeId" class="uk-select uk-border-rounded">
+                        @foreach (var item in sizeList)
+                        {
+                            <!option value="@item.Id" @if (item.Id.Equals(Model.SizeId)) { <text>selected="selected"</text> }>@item.Title</!option>
+                        }
+                    </select>
+                    <span asp-validation-for="SizeId" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Sort" class="uk-form-label"></label>
+                    <input dir="ltr" asp-for="Sort" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="Sort" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Stock" class="uk-form-label"></label>
+                    <input dir="ltr" asp-for="Stock" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="Stock" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Price" class="uk-form-label"></label>
+                    <input dir="ltr" asp-for="Price" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="Price" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Discount" class="uk-form-label"></label>
+                    <input dir="ltr" asp-for="Discount" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="Discount" class="uk-text-danger"></span>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="uk-modal-footer uk-text-center">
+        <button class="uk-button uk-button-primary" type="button" onclick="$('#edit-form').submit()">ثبت اطلاعات</button>
+        <button class="uk-button uk-button-danger uk-modal-close" type="button">بازگشت</button>
+    </div>
+</div>

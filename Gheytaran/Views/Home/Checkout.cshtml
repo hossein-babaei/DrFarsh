@@ -1,0 +1,246 @@
+﻿@inject Helpers.ILinkTools _linkTools
+
+@{
+    ViewData["Panel"] = true;
+    var cart = (Order)ViewData["Cart"];
+    var address = (List<Address>)ViewData["Address"];
+    var portals = (List<PaymentPortal>)ViewData["Portals"];
+    List<OrderDetail> cartItems = cart.OrderDetails.ToList();
+    var totalPrice = cartItems.Sum(a => a.Price * a.Quantity);
+    var discount = totalPrice * (cartItems.Sum(a => a.Price * a.Quantity * a.Discount) / totalPrice) / 100;
+    var promoCode = new PromotionCode();
+    if (cart.PromotionCodeId.HasValue)
+    {
+        promoCode = cart.PromotionCode;
+    }
+}
+@section Meta{
+    <meta name="robots" content="none" />
+    <title>بازبینی سفارش و ثبت نهایی</title>
+}
+@section Scripts{
+    <script src="~/lib/uikit/js/components/notification.min.js"></script>
+    <script asp-append-version="true" src="~/js/checkout.min.js"></script>
+}
+<form id="checkout" asp-action="Payment" method="post" autocomplete="off" class="uk-container uk-container-large">
+    <div class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+        <div>
+            <div class="spa-head">
+                <h1 class="uk-h4 uk-text-bold">بازبینی سفارش و ثبت نهایی</h1>
+            </div>
+        </div>
+        <div id="append">
+            <div class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+                <div class="uk-width-3-4@m">
+                    <div class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+                        <div>
+                            <div class="bg-w rad-ten uk-box-shadow-small uk-padding-small">
+                                <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
+                                    <div>
+                                        <p class="uk-text-bold">آدرس تحویل سفارش</p>
+                                    </div>
+                                    @foreach (var item in address)
+                                    {
+                                        <div class="address-block" data-id="@item.Id" id="a-@item.Id">
+                                            <label class="sm">
+                                                <input class="uk-radio address" type="radio" name="address" value="@item.Id" @if (cart.AddressId.Equals(item.Id)) { <text> checked</text> }>
+                                                &ensp; استان @item.State.Name &ensp;|&ensp; شهرستان @item.City.Name &ensp;|&ensp; @item.PostalAddress - @item.PostalCode
+                                                &ensp;|&ensp; <span class="uk-text-muted xs">@item.ReceiverName</span>
+                                                &ensp;|&ensp; <span class="uk-text-muted xs">@item.PhoneNumber</span>
+                                            </label>
+                                        </div>
+                                    }
+                                    <div>
+                                        <a class="uk-button uk-button-text" asp-action="Address" asp-controller="Profile" target="_blank">مدیریت آدرس ها</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (!cart.PromotionCodeId.HasValue)
+                        {
+                            <div id="promo-section">
+                                <div class="bg-w rad-ten uk-box-shadow-small uk-padding-small">
+                                    <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
+                                        <div>
+                                            <p class="uk-text-bold">کد تخفیف</p>
+                                        </div>
+                                        <div>
+                                            <p>در صورتی که کد تخفیف دارید، جهت بررسی و اعمال روی این سبد سفارش از فرم زیر استفاده کنید.</p>
+                                            <div class="uk-grid-small pr" data-uk-grid>
+                                                <div class="uk-width-auto"><input class="uk-input uk-border-rounded uk-form-small" /></div>
+                                                <div class="uk-width-auto"><a onclick="checkCode(this)" class="uk-button uk-button-primary uk-border-rounded uk-button-small">بررسی و اعمال</a></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <div>
+                            <div class="bg-w rad-ten uk-box-shadow-small uk-padding-small">
+                                <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
+                                    <div>
+                                        <p class="uk-text-bold">درگاه پرداخت</p>
+                                    </div>
+                                    @foreach (var item in portals)
+                                    {
+                                        <div class="uk-width-auto@s uk-text-center">
+                                            <div class="uk-width-1-1">
+                                                <img src="~/img/portal/@item.Picture" alt="@item.Title" title="@item.Title" width="100" class="uk-border-rounded" />
+                                            </div>
+                                            <div class="uk-width-1-1 uk-margin-small-top">
+                                                <input class="uk-radio" type="radio" name="portal" value="@item.Id" @if (cart.PaymentPortalId.Equals(item.Id)) { <text> checked="checked" </text> } />
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="bg-w rad-ten uk-box-shadow-small uk-padding-small">
+                                <div class="uk-grid-small uk-child-width-1-1 uk-child-width-auto@s uk-grid-divider" data-uk-grid>
+                                    @foreach (var item in cartItems.OrderBy(a => a.Id))
+                                    {
+                                        var product = item.Product;
+                                        string encTitle = _linkTools.EncodePersianLink(product.Title);
+
+                                        <div>
+                                            <div class="uk-grid-small uk-flex-middle" data-uk-grid>
+                                                <div class="uk-width-auto">
+                                                    <a asp-action="Product" asp-route-id="@product.Id" asp-route-title="@encTitle" target="_blank">
+                                                        <img class="checkout-product-img" data-src="/img/product/@item.ProductId/md-@product.Picture" width="120" alt="@product.Title" data-uk-img />
+                                                    </a>
+                                                </div>
+                                                <div class="uk-width-expand">
+                                                    <h2 class="uk-h6 uk-text-bold">@product.Title</h2>
+                                                    <div>
+                                                        <div>
+                                                            <span data-uk-icon="icon: expand; ratio: 0.8"></span>
+                                                            <span class="uk-margin-small-right xs">@item.Size</span>
+                                                        </div>
+                                                        <div>
+                                                            <span data-uk-icon="icon: info; ratio: 0.8"></span>
+                                                            <span class="uk-margin-small-right xs">موجود در انبار</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="uk-width-1-4@m">
+                    <div class="bg-w rad-ten uk-box-shadow-small uk-padding-small">
+                        <div class="uk-grid-small uk-grid-divider uk-child-width-1-1" data-uk-grid>
+                            <div>
+                                <ul class="hb-list xs">
+                                    <li class="uk-grid-small uk-child-width-1-2" data-uk-grid>
+                                        <div>
+                                            <span>قیمت کالا ها (@cartItems.Sum(a => a.Quantity))</span>
+                                        </div>
+                                        <div>
+                                            <div class="uk-text-left uk-text-muted">@totalPrice.ToString("N0") <span class="xxs">تومان</span></div>
+                                        </div>
+                                    </li>
+                                    <li class="uk-grid-small uk-child-width-1-2" data-uk-grid>
+                                        <div>
+                                            <span>تخفیف کالا ها</span>
+                                        </div>
+                                        <div>
+                                            <div class="uk-text-left main-color">@discount.ToString("N0") <span class="xxs">تومان</span> ~ @((discount * 100 / totalPrice).ToString("0.00"))%</div>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div>
+                                <ul class="hb-list xs" id="append1">
+                                    <li class="uk-grid-small uk-child-width-1-2" data-uk-grid>
+                                        <div>
+                                            <span class="sm uk-text-bold">جمع</span>
+                                        </div>
+                                        <div>
+                                            <div class="uk-text-left uk-text-muted">@((totalPrice - discount).ToString("N0")) <span class="xxs">تومان</span></div>
+                                        </div>
+                                    </li>
+                                    <li class="uk-grid-small uk-child-width-1-2" data-uk-grid>
+                                        <div>
+                                            <span>هزینه ارسال</span>
+                                        </div>
+                                        <div>
+                                            <div class="uk-text-left uk-text-muted">
+                                                @if (cart.PostPrice.Value == 0)
+                                                {
+                                                    <span>رایگان</span>
+                                                }
+                                                else
+                                                {
+                                                    <span>@cart.PostPrice.Value.ToString("N0") <span class="xxs">تومان</span></span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </li>
+                                    @if (cart.PromotionCodeId.HasValue)
+                                    {
+                                        <li class="uk-grid-small uk-child-width-1-2" data-uk-grid>
+                                            <div>
+                                                <span class="sm uk-text-bold">کد تخفیف</span>
+                                            </div>
+                                            <div>
+                                                @if (promoCode.Type.Equals((byte)PromoCodeType.Amount))
+                                                {
+                                                    <div class="uk-text-left uk-text-muted">@promoCode.Amount.ToString("N0") <span class="xxs">تومان</span></div>
+                                                }
+                                                else
+                                                {
+                                                    <div class="uk-text-left uk-text-muted">@promoCode.Amount <span class="xxs">درصد</span></div>
+                                                }
+                                            </div>
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+                            <div>
+                                <div class="uk-grid-small uk-child-width-1-2" data-uk-grid>
+                                    <div>
+                                        <span class="sm uk-text-bold">مبلغ قابل پرداخت</span>
+                                    </div>
+                                    <div id="append2">
+                                        @if (cart.PromotionCodeId.HasValue)
+                                        {
+                                            if (promoCode.Type.Equals((byte)PromoCodeType.Amount))
+                                            {
+                                                <div class="uk-text-left">@(((totalPrice + cart.PostPrice.Value) - (discount + promoCode.Amount)).ToString("N0")) <span class="xxs">تومان</span></div>
+                                            }
+                                            else
+                                            {
+                                                var x = totalPrice + cart.PostPrice.Value - discount;
+                                                var xt = x * promoCode.Amount / 100;
+                                                <div class="uk-text-left">@((x - xt).ToString("N0")) <span class="xxs">تومان</span></div>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <div class="uk-text-left">@((totalPrice - discount + cart.PostPrice.Value).ToString("N0")) <span class="xxs">تومان</span></div>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="uk-margin-medium-top uk-text-center">
+                                    <button class="uk-button uk-button-primary rad-ten" onclick="$('#preloader').fadeIn()">تایید و پرداخت سفارش</button>
+                                </div>
+                                <div class="uk-margin-small-top uk-text-center">
+                                    <a asp-action="Cart" class="uk-button uk-button-text uk-button-small">بازگشت به سبد خرید</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+<input id="cartId" value="@cart.Id" type="hidden" />

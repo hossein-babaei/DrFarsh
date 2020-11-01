@@ -1,0 +1,74 @@
+﻿@model PromotionCode
+
+<div id="create-modal" uk-modal="bg-close: false">
+    <div class="uk-modal-dialog">
+        <div class="uk-modal-header uk-light">
+            <h2 class="uk-modal-title">افزودن کد تخفیف جدید</h2>
+        </div>
+        <div class="uk-modal-body">
+            <form id="create-form" asp-action="PromotionCode" method="post">
+                <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+                <div class="uk-grid-small uk-child-width-1-1 uk-child-width-1-2@m" uk-grid>
+                    <div>
+                        <label asp-for="Title" class="uk-form-label"></label>
+                        <input asp-for="Title" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="Title" class="uk-text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Code" class="uk-form-label"></label>
+                        <input dir="ltr" asp-for="Code" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="Code" class="uk-text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="ExpireDate" class="uk-form-label"></label>
+                        <input dir="ltr" name="dateString" readonly class="uk-input uk-border-rounded date-picker" />
+                        <span asp-validation-for="ExpireDate" class="uk-text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="IsActiveForDiscounts" class="uk-form-label"></label>
+                        <div class="uk-margin-small uk-grid-small uk-child-width-auto uk-grid">
+                            <label><input class="uk-radio" type="radio" name="IsActiveForDiscounts" value="true" checked /> بلی</label>
+                            <label><input class="uk-radio" type="radio" name="IsActiveForDiscounts" value="false" /> خیر</label>
+                        </div>
+                        <span asp-validation-for="IsActiveForDiscounts" class="uk-text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Amount" class="uk-form-label"></label>
+                        <input dir="ltr" asp-for="Amount" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="Amount" class="uk-text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Type" class="uk-form-label"></label>
+                        <div class="uk-margin-small uk-grid-small uk-child-width-auto uk-grid">
+                            <label><input class="uk-radio" type="radio" name="Type" value="@((byte)PromoCodeType.Amount)" checked /> مبلغ به تومان</label>
+                            <label><input class="uk-radio" type="radio" name="Type" value="@((byte)PromoCodeType.Percent)" /> درصد</label>
+                        </div>
+                        <span asp-validation-for="Type" class="uk-text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="CartMinimum" class="uk-form-label"></label>
+                        <input dir="ltr" asp-for="CartMinimum" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="CartMinimum" class="uk-text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="CartMaximum" class="uk-form-label"></label>
+                        <input dir="ltr" asp-for="CartMaximum" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="CartMaximum" class="uk-text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Status" class="uk-form-label"></label>
+                        <div class="uk-margin-small uk-grid-small uk-child-width-auto uk-grid">
+                            <label><input class="uk-radio" type="radio" name="Status" value="true" checked /> فعال</label>
+                            <label><input class="uk-radio" type="radio" name="Status" value="false" /> غیر فعال</label>
+                        </div>
+                        <span asp-validation-for="Status" class="uk-text-danger"></span>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="uk-modal-footer uk-text-center">
+            <button class="uk-button uk-button-primary" type="button" onclick="$('#create-form').submit()">ثبت اطلاعات</button>
+            <button class="uk-button uk-button-danger uk-modal-close" type="button">بازگشت</button>
+        </div>
+    </div>
+</div>

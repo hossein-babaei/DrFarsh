@@ -1,0 +1,56 @@
+{
+  "version": "1.0",
+  "defaultProvider": "cdnjs",
+  "libraries": [
+    {
+      "library": "uikit@3.5.7",
+      "destination": "wwwroot/lib/uikit/",
+      "files": [
+        "js/uikit.min.js",
+        "css/uikit-core-rtl.css",
+        "css/uikit-core-rtl.min.css",
+        "css/uikit-core.css",
+        "css/uikit-core.min.css",
+        "css/uikit-rtl.css",
+        "css/uikit-rtl.min.css",
+        "css/uikit.css",
+        "css/uikit.min.css",
+        "js/uikit-core.js",
+        "js/uikit-core.min.js",
+        "js/uikit-icons.js",
+        "js/uikit-icons.min.js",
+        "js/uikit.js",
+        "js/components/countdown.js",
+        "js/components/countdown.min.js",
+        "js/components/filter.js",
+        "js/components/filter.min.js",
+        "js/components/lightbox-panel.js",
+        "js/components/lightbox-panel.min.js",
+        "js/components/lightbox.js",
+        "js/components/lightbox.min.js",
+        "js/components/notification.js",
+        "js/components/notification.min.js",
+        "js/components/parallax.js",
+        "js/components/parallax.min.js",
+        "js/components/slider-parallax.js",
+        "js/components/slider-parallax.min.js",
+        "js/components/slider.js",
+        "js/components/slider.min.js",
+        "js/components/slideshow-parallax.js",
+        "js/components/slideshow-parallax.min.js",
+        "js/components/slideshow.js",
+        "js/components/slideshow.min.js",
+        "js/components/sortable.js",
+        "js/components/sortable.min.js",
+        "js/components/tooltip.js",
+        "js/components/tooltip.min.js",
+        "js/components/upload.js",
+        "js/components/upload.min.js"
+      ]
+    },
+    {
+      "library": "jquery@3.5.1",
+      "destination": "wwwroot/lib/jquery/"
+    }
+  ]
+}

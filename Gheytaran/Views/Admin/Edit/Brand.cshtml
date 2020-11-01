@@ -1,0 +1,94 @@
+﻿@model Brand
+
+@{
+    ViewData["pageId"] = 15;
+    ViewData["Title"] = $"ویرایش برند {Model.Title}";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+@section Scripts{
+    <script src="~/lib/ckeditor/ckeditor.js"></script>
+    <script>
+        CKEDITOR.replace('Introduction', {
+            customConfig: '/lib/ckeditor/Config.js'
+        });
+    </script>
+}
+<div class="uk-grid-collapse uk-child-width-1-1@s uk-margin-bottom" uk-grid>
+    <div class="uk-width-auto@m">
+        <ul class="uk-breadcrumb">
+            <li><a asp-action="Index" asp-controller="Admin">داشبورد</a></li>
+            <li><a asp-action="Brand" asp-controller="Admin">مدریت برند ها</a></li>
+            <li><span>@ViewData["Title"]</span></li>
+        </ul>
+    </div>
+    <div class="uk-width-expand@m uk-flex uk-flex-left">
+        <a class="uk-button uk-button-secondary" asp-action="Brand">بازگشت</a>
+    </div>
+</div>
+<form id="edit-form" asp-action="EditBrand" asp-controller="Admin" method="post" enctype="multipart/form-data">
+    <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+        <div>
+            <div class="box">
+                <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+                <div class="uk-grid-small uk-child-width-1-1@s uk-child-width-1-2@m" uk-grid>
+                    <div>
+                        <label asp-for="Title" class="uk-form-label"></label>
+                        <input asp-for="Title" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="Title" class="uk-text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Status" class="uk-form-label"></label>
+                        <div class="uk-margin-small uk-grid-small uk-child-width-auto uk-grid">
+                            <label><input class="uk-radio" type="radio" name="Status" value="true" @if (Model.Status) { <text> checked</text> } />فعال</label>
+                            <label><input class="uk-radio" type="radio" name="Status" value="false" @if (!Model.Status) { <text> checked</text> } />غیر فعال</label>
+                        </div>
+                        <span asp-validation-for="Status" class="uk-text-danger"></span>
+                    </div>
+                    <div class="uk-width-1-1">
+                        <label asp-for="MetaDesc" class="uk-form-label"></label>
+                        <input asp-for="MetaDesc" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="MetaDesc" class="uk-text-danger"></span>
+                    </div>
+                    <div class="uk-width-1-1">
+                        <div class="box">
+                            <div class="uk-width-1-1 uk-text-center">
+                                <div class="uk-grid-small uk-child-width-1-1 uk-child-width-1-2@m uk-flex uk-flex-middle" uk-grid>
+                                    <div>
+                                        <div class="uk-width-1-1 uk-padding">
+                                            تصویر فعلی را در زیر مشاهده میکنید.
+                                            <br />
+                                            اگر میخواهید آن را تغییر دهید یک تصویر انتخاب کنید. در غیر اینصورت آن را خالی بگذارید.
+                                        </div>
+                                        <div class="uk-width-1-1 uk-text-center">
+                                            <img class="uk-width-1-1@s uk-width-3-5@m" src="~/img/brand/@Model.Picture" />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div><label class="uk-form-label">تصویر</label></div>
+                                        <div uk-form-custom="target: true">
+                                            <a class="uk-form-icon uk-form-icon-flip" href="" uk-icon="icon: image"></a>
+                                            <input name="img" accept=".jpg,.png" type="file" id="picture">
+                                            <input class="uk-input uk-form-width-large uk-form-small" type="text" placeholder="انتخاب کنید ..." disabled>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="box">
+                <label asp-for="Introduction" class="uk-form-label"></label>
+                <textarea asp-for="Introduction" class="uk-input uk-border-rounded"></textarea>
+                <span asp-validation-for="Introduction" class="uk-text-danger"></span>
+            </div>
+        </div>
+        <div>
+            <div class="box uk-text-center">
+                <button type="submit" class="uk-button uk-button-primary">ثبت اطلاعات</button>
+            </div>
+        </div>
+    </div>
+</form>

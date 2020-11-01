@@ -1,0 +1,85 @@
+﻿@model IEnumerable<ChangeGroupPriceVM>
+
+@if (Model.Any())
+{
+    int i = 1;
+
+    <div class="uk-position-fixed uk-position-bottom-left uk-position-small">
+        <button class="uk-button uk-button-secondary" uk-toggle="#change-modal">تغییر قیمت نتایج</button>
+    </div>
+
+    <div id="change-modal" uk-modal>
+        <div class="uk-modal-dialog">
+            <div class="uk-modal-header uk-light">
+                <h2 class="uk-modal-title">تغییر قیمت گروهی</h2>
+            </div>
+            <div class="uk-modal-body">
+                <h4 class="uk-text-light">لطفا میزان تغییر قیمت بر مبنای درصد را در ورودی عدد زیر، وارد نمائید.</h4>
+                <ul class="uk-list uk-list-bullet uk-text-light sm">
+                    <li>جهت کاهش قیمت عددی منفی وارد نمائید.</li>
+                    <li>جهت افزایش قیمت عددی مثبت وارد نمائید.</li>
+                    <li>این عملیات را در ساعاتی که احتمال ثبت سفارش توسط مشتریان کمتر است انجام دهید.</li>
+                    <li>تا پایان عملیات مرورگر خود را نبندید و از تازه سازی (رفرش) صفحه خودداری نمائید.</li>
+                    <li>در صورتی که فرم جستجو را تغییر دادید حتما دکمه جستجو را دوباره کلیک نمائید تا تغییرات اعمال شود، سپس تغییر قیمت نتایج را کلیک نمائید.</li>
+                    <li>این عملیات ممکن است بر اساس تعداد محصولاتی را که شامل می شود، طولانی و زمان بر باشد. لطفا از داشتن اتصال اینترنت مناسب و مطمئن اطمینان حاصل نمائید.</li>
+                </ul>
+                <form asp-action="SubmitChangePrice" method="post">
+                    <input name="brand" type="hidden" value="@ViewBag.brand" />
+                    <input name="attr" type="hidden" value="@ViewBag.attr" />
+                    <input name="attrVal" type="hidden" value="@ViewBag.attrVal" />
+                    <input name="size" type="hidden" value="@ViewBag.size" />
+                    <label class="uk-form-label">عدد را وارد نمائید</label>
+                    <input name="changePercent" dir="ltr" class="uk-input uk-border-rounded" type="number" value="0" min="-1000" max="1000" step="0.1" />
+                </form>
+            </div>
+            <div class="uk-modal-footer uk-text-center">
+                <button class="uk-button uk-button-primary" onclick="$('#change-modal form').submit()">ثبت</button>
+                <button class="uk-button uk-button-danger uk-modal-close" type="button">بازگشت</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="uk-overflow-auto">
+        <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-table-middle">
+            <thead>
+                <tr>
+                    <th>ردیف</th>
+                    <th>عنوان</th>
+                    <th>سایز</th>
+                    <th>قیمت</th>
+                    <th>تخفیف (%)</th>
+                    <th>تعداد فروش</th>
+                    <th>موجودی</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr class="uk-text-center">
+                        <td>@i</td>
+                        <td class="uk-table-link">
+                            <a asp-action="Product" asp-controller="Home" asp-route-id="@item.ProductId" target="_blank"><span>@Html.DisplayFor(modelItem => item.Title)</span></a>
+                        </td>
+                        <td>@item.SizeTitle</td>
+                        <td>@item.Price.ToString("N0")</td>
+                        <td>@item.Discount</td>
+                        <td>@item.SalesCount.ToString("N0")</td>
+                        <td>@item.Stock.ToString("N0")</td>
+                    </tr>
+                    i++;
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="uk-margin-medium-top uk-margin-medium-bottom">
+        <div class="uk-grid-large uk-text-center uk-child-width-1-1" uk-grid>
+            <div><i class="fas fa-4x fa-exclamation-triangle uk-text-danger"></i></div>
+            <div>
+                <h2>نتیجه ای یافت نشد.</h2>
+            </div>
+        </div>
+    </div>
+}

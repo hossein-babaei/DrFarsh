@@ -1,0 +1,74 @@
+﻿@model IEnumerable<Category>
+
+@{
+    ViewData["Panel"] = false;
+    var cat = (Category)ViewData["cat"];
+    var parents = (List<Category>)ViewData["parents"];
+}
+@section Meta{
+    <title>@cat.Name</title>
+    <meta name="description" content="@cat.Name - فروشگاه اینترنتی دکتر فرش" />
+}
+<div class="uk-container uk-container-large">
+    <div class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+
+        <div>
+            <ul class="uk-breadcrumb">
+                <li><a asp-action="Index" asp-controller="Home">صفحه اصلی</a></li>
+                @if (cat.NodeLevel > 1)
+                {
+                    foreach (var item in parents)
+                    {
+                        <li><a asp-action="Category" asp-controller="Home" asp-route-route="@item.Route">@item.Name</a></li>
+                    }
+                    <li><span>@cat.Name</span></li>
+                }
+                else
+                {
+                    <li><span>@cat.Name</span></li>
+                }
+            </ul>
+            <h1 class="uk-hidden">@cat.Name دسته محصولات</h1>
+        </div>
+
+        <div>
+            <div id="categories" class="uk-grid-medium uk-child-width-1-2 uk-child-width-1-5@m uk-grid-match" data-uk-grid>
+                @foreach (var item in Model)
+                {
+                    string action = "Category";
+                    if (item.IsLastNode)
+                    {
+                        action = "Catalog";
+                    }
+                    <div>
+                        <a asp-action="@action" asp-controller="Home" asp-route-route="@item.Route" class="uk-card uk-card-small uk-card-hover uk-card-default rad-ten">
+                            <div class="uk-card-media-top">
+                                @if (string.IsNullOrEmpty(item.Picture))
+                                {
+                                    <img class="uk-border-rounded" src="/img/category.svg" alt="@item.Route - @item.Name">
+                                }
+                                else
+                                {
+                                    <img class="uk-border-rounded" src="/img/category/@item.Picture" alt="@item.Route - @item.Name" />
+                                }
+                            </div>
+                            <div class="uk-card-body">
+                                <h2 class="uk-h4 uk-text-center">@item.Name</h2>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(cat.PageContent))
+        {
+            <div>
+                <div class="bg-w rad-ten uk-box-shadow-small uk-padding">
+                    @Html.Raw(cat.PageContent)
+                </div>
+            </div>
+        }
+
+    </div>
+</div>

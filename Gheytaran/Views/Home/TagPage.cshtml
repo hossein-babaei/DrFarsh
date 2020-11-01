@@ -1,0 +1,235 @@
+﻿@using Helpers
+@inject ILinkTools _linkTools
+@using X.PagedList
+@using X.PagedList.Mvc.Core
+
+@{
+    ViewData["Panel"] = true;
+    var brands = (List<Brand>)ViewData["brands"];
+    var sizes = (List<Size>)ViewData["sizes"];
+    var data = ViewBag.data as IPagedList<HomeProductVM>;
+    Calculator calculator = new Calculator(); 
+
+    bool disabled;
+    disabled = ViewBag.key switch
+    {
+        "latest-product" => true,
+        "popular" => true,
+        "most-sales" => true,
+        "special-off" => true,
+        _ => false,
+    };
+}
+@section Meta{
+    <meta name="robots" content="index,follow" />
+    <title>@ViewBag.name - فروشگاه اینترنتی دکتر فرش</title>
+    <meta name="description" content="@ViewBag.name - @ViewBag.key" />
+}
+@section Scripts{
+    <script src="~/lib/jquery-unobtrusive-ajax/jquery.unobtrusive-ajax.min.js"></script>
+    <script src="~/lib/sticky-sidebar/resize-sensor.min.js"></script>
+    <script src="~/lib/sticky-sidebar/sticky-sidebar.min.js"></script>
+    <script src="~/js/tag-page.min.js" asp-append-version="true"></script>
+}
+
+<form class="uk-container uk-container-large" id="search-page">
+    <input name="key" value="@ViewBag.key" type="hidden" />
+    <div class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+        <div>
+            <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
+                <div class="uk-width-expand@m uk-flex uk-flex-middle">
+                    <ul class="uk-breadcrumb uk-margin-remove">
+                        <li><a asp-action="Index" asp-controller="Home">صفحه اصلی</a></li>
+                        <li><span>@ViewBag.name <span id="prd-count" class="xs uk-margin-small-right">(@data.TotalItemCount)</span></span></li>
+                    </ul>
+                </div>
+                <div class="uk-width-1-1 uk-text-center uk-hidden@m">
+                    <div class="uk-grid-small uk-child-width-1-2" data-uk-grid>
+                        <div>
+                            <a class="uk-button uk-button-primary uk-button-small rad-ten" onclick="toggleFilter()">فیلتر</a>
+                        </div>
+                        <div>
+                            <a class="uk-button uk-button-primary uk-button-small rad-ten" onclick="toggleSort()">مرتب سازی</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div id="main-content" class="uk-grid-medium uk-child-width-1-1 main" data-uk-grid>
+                <div id="sidebar" class="sidebar uk-width-1-4@m">
+                    <div id="sidebar-inner">
+                        <div id="side-grid" class="uk-grid-medium uk-child-width-1-1 none" data-uk-grid>
+
+                            <div>
+                                <div class="bg-w rad-ten uk-padding-small uk-box-shadow-small uk-clearfix">
+                                    <div class="uk-nav-header uk-float-right">کالاهای موجود</div>
+                                    <div class="uk-float-left">
+                                        <label class="switch">
+                                            <input type="checkbox" name="stock" value="true" onchange="search()">
+                                            <span class="slider uk-box-shadow-medium round"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="bg-w rad-ten uk-padding-small uk-box-shadow-small">
+                                    <ul class="uk-nav-default uk-nav-parent-icon" data-uk-nav="multiple: true">
+                                        <li class="uk-parent uk-open">
+                                            <a href="#" class="uk-nav-header">برند</a>
+                                            <ul class="uk-nav-sub">
+                                                @foreach (var item in brands)
+                                                {
+                                                    <li>
+                                                        <label><input id="val-@item.Id" value="@item.Id" data-value="@item.Title" data-id="@item.Id" class="uk-checkbox uk-border-rounded ch" type="checkbox" name="brand[]">&ensp; @item.Title</label>
+                                                    </li>
+                                                }
+                                            </ul>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="bg-w rad-ten uk-padding-small uk-box-shadow-small">
+                                    <ul class="uk-nav-default uk-nav-parent-icon" data-uk-nav="multiple: true">
+                                        <li class="uk-parent uk-open">
+                                            <a href="#" class="uk-nav-header">ابعاد</a>
+                                            <ul class="uk-nav-sub">
+                                                @foreach (var item in sizes)
+                                                {
+                                                    <li>
+                                                        <label><input id="val-@item.Id" value="@item.Id" data-value="@item.Title" data-id="@item.Id" class="uk-checkbox uk-border-rounded ch" type="checkbox" name="size[]">&ensp; @item.Title</label>
+                                                    </li>
+                                                }
+                                            </ul>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="small-btn uk-grid-collapse uk-child-width-1-2 uk-hidden@m" data-uk-grid>
+                            <div>
+                                <div class="confirm" onclick="search()">اعمال فیلتر </div>
+                            </div>
+                            <div>
+                                <div class="close" onclick="toggleFilter()">بستن منو </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div id="content" class="content uk-width-3-4@m">
+                    <div class="rad-ten bg-w uk-overflow-hidden uk-box-shadow-small">
+                        <div id="hb-sort" @if (disabled) { <text> class="disabled" </text> }>
+                            <div class="uk-grid-small uk-child-width-1-1 uk-text-center uk-flex-center uk-flex-right@m uk-child-width-auto@m" data-uk-grid>
+                                <div>
+                                    <span class="main-color" data-uk-icon="icon: settings; ratio: 1"></span>
+                                    <span class="uk-margin-small-right uk-margin-small-left sm">مرتب سازی بر اساس: </span>
+                                </div>
+                                <div>
+                                    <span class="sort-badge hb" data-value="popular">محبوب ترین</span>
+                                </div>
+                                <div>
+                                    <span class="sort-badge" data-value="priceAsc">ارزان ترین</span>
+                                </div>
+                                <div>
+                                    <span class="sort-badge" data-value="priceDesc">گران ترین</span>
+                                </div>
+                                <div>
+                                    <span class="sort-badge" data-value="recent">جدید ترین</span>
+                                </div>
+                                <div>
+                                    <span class="sort-badge" data-value="off">بیشترین تخفیف</span>
+                                </div>
+                            </div>
+                            @if (!disabled)
+                            {
+                                <input type="hidden" name="sort" value="popular" />
+                            }
+                            <div class="small-btn uk-hidden@m">
+                                <div>
+                                    <div class="close" onclick="toggleSort()">بستن منو </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="append">
+                            @if (data.TotalItemCount > 0)
+                            {
+                                <div class="uk-grid-collapse uk-child-width-1-2 uk-child-width-1-4@m uk-grid-match" data-uk-grid>
+                                    @foreach (var item in data)
+                                    {
+                                        string titleLink = _linkTools.EncodePersianLink(item.Title);
+                                        <a class="uk-display-block uk-position-relative" title="@item.Title" asp-action="Product" asp-route-id="@item.Id" asp-route-title="@titleLink">
+                                            <div class="product-box uk-box-shadow-hover-medium">
+                                                <div class="uk-text-center">
+                                                    <img data-src="/img/product/@item.Id/md-@item.Picture" alt="@item.Title" data-uk-img />
+                                                </div>
+                                                <div class="prd-title">
+                                                    <p class="uk-text-bold ttl sm">@item.Title</p>
+                                                    <p class="uk-text-muted uk-text-light uk-margin-remove xs">@item.Size</p>
+                                                </div>
+                                                @if (item.Stock == 0)
+                                                {
+                                                    <div class="uk-heading-line uk-text-center"><span class="main-color">اتمام موجودی</span></div>
+                                                }
+                                                else
+                                                {
+                                                    if (item.Discount > 0)
+                                                    {
+                                                        var discount = calculator.CalcDiscount(item.Price, item.Discount);
+                                                        <div class="uk-text-left">
+                                                            <span class="off-badge">@item.Discount%</span>
+                                                            <span class="uk-text-muted uk-text-light price line-through">@item.Price.ToString("N0") <span class="uk-visible@m">تومان</span></span>
+                                                        </div>
+                                                        <div class="main-color uk-text-left uk-text-bold">
+                                                            <span class="price">@((item.Price - discount).ToString("N0")) تومان</span>
+                                                        </div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="main-color uk-text-left uk-text-bold">
+                                                            <span class="price">@item.Price.ToString("N0") تومان</span>
+                                                        </div>
+                                                    }
+                                                }
+                                            </div>
+                                        </a>
+                                    }
+                                    @if (data.PageCount > 1)
+                                    {
+                                        <div class="uk-width-1-1">
+                                            <div class="uk-text-center bg-w rad-ten uk-padding-small uk-box-shadow-small " dir="ltr">
+                                                @Html.PagedListPager(data, page => Url.Action("TagPage", "Home", new { p = page, key = ViewBag.key }))
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="uk-padding">
+                                    <div class="uk-grid-medium uk-child-width-1-1 uk-flex-center uk-flex-middle uk-text-center" data-uk-grid data-uk-height-viewport="offset-top: true; offset-bottom: 13">
+                                        <div class="uk-animation-toggle">
+                                            <span id="box-icon">
+                                                <span class="uk-display-inline-block"><img class="uk-animation-stroke" src="/img/alert.svg" alt="هشدار" data-uk-svg="stroke-animation: true" /></span>
+                                            </span>
+                                        </div>
+                                        <div>
+                                            <h3 class="no-margin main-color uk-text-bold">نتیجه ای یافت نشد!</h3>
+                                        </div>
+                                        <div>
+                                            <a asp-action="Index" asp-controller="Home" class="uk-button uk-button-primary rad-ten xl">بازگشت به فروشگاه</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

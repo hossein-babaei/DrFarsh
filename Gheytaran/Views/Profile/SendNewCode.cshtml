@@ -1,0 +1,39 @@
+﻿@model SendNewCodeVM
+
+@{
+    ViewData["Title"] = "ارسال کد فعالسازی جدید";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    string phoneNumber = "";
+    if (ViewData["phoneNumber"] != null)
+    {
+        phoneNumber = (string)ViewData["phoneNumber"];
+    }
+}
+@section Meta{
+    <title>ارسال کد فعالسازی جدید</title>
+    <meta name="robots" content="none" />
+}
+<form method="post" autocomplete="off" class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+    <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+    <div>
+        <span class="label">
+            <span class="uk-text-top" data-uk-icon="icon: phone; ratio: 0.9"></span>
+            <label class="uk-form-label main-color uk-text-bold" asp-for="PhoneNumber"></label>
+        </span>
+        @if (ViewData["phoneNumber"] != null)
+        {
+            <input asp-for="PhoneNumber" value="@((string)ViewData["phoneNumber"])" maxlength="11" dir="ltr" class="uk-border-rounded hb-input" />
+        }
+        else
+        {
+            <input asp-for="PhoneNumber" maxlength="11" dir="ltr" class="uk-border-rounded hb-input" />
+        }
+        <span asp-validation-for="PhoneNumber" class="uk-text-danger xs"></span>
+    </div>
+    <div>
+        <p class="uk-text-light sm">لطفا شماره همراه خود را وارد و سپس ارسال کد را کلیک کنید.</p>
+    </div>
+    <div>
+        <button class="uk-button uk-button-primary hb-button uk-width-1-1">ارسال کد</button>
+    </div>
+</form>

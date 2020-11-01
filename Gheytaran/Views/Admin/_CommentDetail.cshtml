@@ -1,0 +1,48 @@
+﻿@model Comment
+
+<div class="uk-modal-dialog">
+    <div class="uk-modal-header uk-light">
+        <h2 class="uk-modal-title">اطلاعات نقد و بررسی (@Model.Title)</h2>
+    </div>
+    <div class="uk-modal-body">
+        <form id="edit-form" asp-action="Comment" method="post">
+            <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+            <div class="uk-padding-small uk-border-rounded uk-margin-bottom" style="border:1px solid #ccc">
+                <h3>اطلاعات محصول مرتبط</h3>
+                <div class="uk-grid-small uk-child-width-1-1 uk-text-center" uk-grid>
+                    <div class="uk-width-1-5"><img class="uk-border-rounded" src="~/img/product/@Model.Product.Id/sm-@Model.Product.Picture" /></div>
+                    <div class="uk-width-4-5">
+                        <p>@Model.Product.Title</p>
+                        <p>@Model.Product.Subtitle</p>
+                    </div>
+                </div>
+            </div>
+            <hr />
+            <input type="hidden" asp-for="Id" />
+            <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+                <div>
+                    <label asp-for="Title" class="uk-form-label"></label>
+                    <input asp-for="Title" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="Title" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Text" class="uk-form-label"></label>
+                    <textarea asp-for="Text" rows="4" class="uk-textarea uk-border-rounded"></textarea>
+                    <span asp-validation-for="Text" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label class="uk-form-label">جهت تایید و نمایش در صفحه محصول نظر را تایید کنید</label>
+                    <div class="uk-margin-small uk-grid-small uk-child-width-auto uk-grid">
+                        <label><input class="uk-radio" type="radio" name="IsConfirmed" value="true" @if (Model.IsConfirmed) { <text> checked</text> } /> تایید شده</label>
+                        <label><input class="uk-radio" type="radio" name="IsConfirmed" value="false" @if (!Model.IsConfirmed) { <text> checked</text> } /> تایید نشده</label>
+                    </div>
+                    <span asp-validation-for="IsConfirmed" class="uk-text-danger"></span>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="uk-modal-footer uk-text-center">
+        <button class="uk-button uk-button-primary" type="button" onclick="$('#edit-form').submit()">ثبت اطلاعات</button>
+        <button class="uk-button uk-button-danger uk-modal-close" type="button">بازگشت</button>
+    </div>
+</div>

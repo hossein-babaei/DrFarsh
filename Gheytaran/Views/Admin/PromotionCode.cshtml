@@ -1,0 +1,185 @@
+﻿@model PromotionCode
+@using X.PagedList
+@using X.PagedList.Mvc.Core
+
+@{
+    ViewData["pageId"] = 18;
+    var data = ViewBag.data as IPagedList<PromotionCode>;
+    int i = 1;
+    if (data.PageNumber > 1)
+    {
+        i = (data.PageSize * data.PageNumber) - (data.PageSize - 1);
+    }
+    ViewData["Title"] = "کد های تخفیف";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+@section Links{
+    <link href="~/lib/persian-date/persian-datepicker.min.css" rel="stylesheet" />
+    <link href="~/lib/select2/select2.min.css" rel="stylesheet" />
+}
+@section Scripts{
+    <script src="~/lib/persian-date/persian-date.min.js"></script>
+    <script src="~/lib/persian-date/persian-datepicker.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#create-form .date-picker').persianDatepicker({
+                initialValue: true,
+                autoClose: true,
+                timePicker: {
+                    enabled: false
+                },
+                format: 'YYYY/MM/DD',
+                navigator: {
+                    enabled: true,
+                    scroll: {
+                        "enabled": true
+                    },
+                    text: {
+                        btnNextText: '>',
+                        btnPrevText: '<'
+                    }
+                },
+                toolbox: {
+                    calendarSwitch: {
+                        enabled: false
+                    }
+                }
+            });
+        });
+        function edit(id) {
+            preloader();
+            $.get('@Url.Action("EditPromotionCode")', { 'id': id }, function (r) {
+                $('#edit-modal').html(r);
+                UIkit.modal('#edit-modal').show();
+            }, 'html').then(function () {
+                parseValidator('#edit-form');
+                var picker = $('#edit-form .date-picker').persianDatepicker({
+                    initialValue: true,
+                    autoClose: true,
+                    timePicker: {
+                        enabled: false
+                    },
+                    format: 'YYYY/MM/DD',
+                    navigator: {
+                        enabled: true,
+                        scroll: {
+                            "enabled": true
+                        },
+                        text: {
+                            btnNextText: '>',
+                            btnPrevText: '<'
+                        }
+                    },
+                    toolbox: {
+                        calendarSwitch: {
+                            enabled: false
+                        }
+                    }
+                });
+                preloader();
+            });
+        }
+    </script>
+}
+<div class="uk-grid-collapse uk-child-width-1-1@s uk-margin-bottom" uk-grid>
+    <div class="uk-width-auto@m">
+        <ul class="uk-breadcrumb">
+            <li><a asp-action="Index" asp-controller="Admin">داشبورد</a></li>
+            <li><span>@ViewData["Title"]</span></li>
+        </ul>
+    </div>
+    <div class="uk-width-expand@m uk-flex uk-flex-left">
+        <a class="uk-button uk-button-primary" uk-toggle="#create-modal">افزودن جدید</a>
+    </div>
+</div>
+<div id="append" class="box">
+    <div class="uk-overflow-auto">
+        <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-table-middle">
+            <thead>
+                <tr>
+                    <th>ردیف</th>
+                    <th>@Html.DisplayNameFor(model => model.ExpireDate)</th>
+                    <th>@Html.DisplayNameFor(model => model.Title)</th>
+                    <th>@Html.DisplayNameFor(model => model.Code)</th>
+                    <th>@Html.DisplayNameFor(model => model.Amount)</th>
+                    <th>@Html.DisplayNameFor(model => model.CartMinimum)</th>
+                    <th>@Html.DisplayNameFor(model => model.CartMaximum)</th>
+                    <th>سبد تخفیف دار</th>
+                    <th>@Html.DisplayNameFor(model => model.Status)</th>
+                    <th width="50">ویرایش</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in data)
+                {
+                    var pd = new PersianDateTime(item.ExpireDate);
+                    <tr class="uk-text-center">
+                        <td>@i</td>
+                        <td>@pd.ToShortDateString()</td>
+                        <td>@item.Title</td>
+                        <td>@item.Code</td>
+                        @if (item.Type.Equals((byte)PromoCodeType.Percent))
+                        {
+                            <td>@item.Amount%</td>
+                        }
+                        else
+                        {
+                            <td>@item.Amount.ToString("N0")</td>
+                        }
+
+                        @if (item.CartMinimum.HasValue)
+                        {
+                            <td>@item.CartMinimum.Value.ToString("N0")</td>
+                        }
+                        else
+                        {
+                            <td>---</td>
+                        }
+
+                        @if (item.CartMaximum.HasValue)
+                        {
+                            <td>@item.CartMaximum.Value.ToString("N0")</td>
+                        }
+                        else
+                        {
+                            <td>---</td>
+                        }
+
+                        <td>
+                            @if (item.IsActiveForDiscounts)
+                            {
+                                <span class="uk-text-success">اعمال می شود</span>
+                            }
+                            else
+                            {
+                                <span class="uk-text-danger">اعمال نمی شود</span>
+                            }
+                        </td>
+
+                        <td>
+                            @if (item.Status)
+                            {
+                                <span class="uk-text-success">فعال</span>
+                            }
+                            else
+                            {
+                                <span class="uk-text-danger">غیر فعال</span>
+                            }
+                        </td>
+                        <td><a onclick="edit(@item.Id)" class="uk-button uk-button-primary uk-button-small"><i class="far fa-edit"></i></a></td>
+                    </tr>
+                    i++;
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (data.PageCount > 1)
+    {
+        <div class="uk-text-center uk-width-1-1 uk-margin-top" dir="ltr">
+            @Html.PagedListPager(data, page => Url.Action("PromotionCode", new { p = page }))
+        </div>
+    }
+</div>
+
+<partial name="~/Views/Admin/Create/PromotionCode.cshtml" model="Model" />
+<div id="edit-modal" uk-modal="bg-close: false"></div>

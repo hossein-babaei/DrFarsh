@@ -1,0 +1,63 @@
+﻿@model Address
+@{
+    var states = (List<State>)ViewData["state"];
+    var cities = (List<City>)ViewData["city"];
+}
+<div class="uk-modal-dialog">
+    <div class="uk-modal-header uk-light">
+        <h2 class="uk-modal-title">ویرایش آدرس و گیرنده</h2>
+    </div>
+    <div class="uk-modal-body">
+        <form id="edit-form" asp-action="EditAddress" method="post">
+            <input asp-for="Id" type="hidden" />
+            <input asp-for="UserId" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+            <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+                <div>
+                    <label asp-for="ReceiverName" class="uk-form-label"></label>
+                    <input asp-for="ReceiverName" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="ReceiverName" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="PhoneNumber" class="uk-form-label"></label>
+                    <input asp-for="PhoneNumber" dir="ltr" maxlength="11" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="PhoneNumber" class="uk-text-danger"></span>
+                </div>
+                <div class="uk-width-1-2@m">
+                    <label class="uk-form-label">استان</label>
+                    <select asp-for="StateId" onchange="getCityEdit(this)">
+                        @foreach (var item in states)
+                        {
+                            <!option value="@item.Id" @if (Model.StateId.Equals(item.Id)) { <text> selected="selected" </text> }>@item.Name</!option>
+                        }
+                    </select>
+                    <span asp-validation-for="StateId" class="uk-text-danger"></span>
+                </div>
+                <div class="uk-width-1-2@m">
+                    <label class="uk-form-label">شهر</label>
+                    <select asp-for="CityId">
+                        @foreach (var item in cities)
+                        {
+                            <!option value="@item.Id" @if (Model.CityId.Equals(item.Id)) { <text> selected="selected" </text> }>@item.Name</!option>
+                        }
+                    </select>
+                    <span asp-validation-for="CityId" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="PostalAddress" class="uk-form-label"></label>
+                    <textarea asp-for="PostalAddress" rows="3" class="uk-textarea uk-border-rounded"></textarea>
+                    <span asp-validation-for="PostalAddress" class="uk-text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="PostalCode" class="uk-form-label"></label>
+                    <input asp-for="PostalCode" dir="ltr" maxlength="10" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="PostalCode" class="uk-text-danger"></span>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="uk-modal-footer uk-text-center">
+        <button class="uk-button uk-button-primary uk-border-rounded" type="button" onclick="$('#edit-form').submit()">ثبت اطلاعات</button>
+        <button class="uk-button uk-button-danger uk-border-rounded uk-modal-close" type="button">بازگشت</button>
+    </div>
+</div>

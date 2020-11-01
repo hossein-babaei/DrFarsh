@@ -1,0 +1,154 @@
+﻿@model IEnumerable<Category>
+
+@{
+    ViewData["pageId"] = 8;
+    ViewData["Title"] = "مدیریت دسته ها";
+    int parent = (int)ViewData["parent"];
+    int nodeLevel = (int)ViewData["nodeLevel"];
+    int parentOfParent = 0;
+    if (ViewData["parentOfParent"] != null)
+    {
+        parentOfParent = (int)ViewData["parentOfParent"];
+    }
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+@section Scripts {
+    <script>
+        function remove(id) {
+            $('#delete-modal input').val(id);
+            UIkit.modal('#delete-modal').show();
+        }
+    </script>
+}
+<div class="uk-grid-collapse uk-child-width-1-1@s uk-margin-bottom" uk-grid>
+    <div class="uk-width-auto@m">
+        <ul class="uk-breadcrumb">
+            <li><a asp-action="Index" asp-controller="Admin">داشبورد</a></li>
+            @if (parent > 0)
+            {
+                <li><a asp-action="Category" asp-controller="Admin" asp-route-parent="0">@ViewData["Title"]</a></li>
+                <li><span>@ViewData["parentName"]</span></li>
+            }
+            else
+            {
+                <li><span>@ViewData["Title"]</span></li>
+            }
+        </ul>
+    </div>
+    <div class="uk-width-expand@m uk-flex uk-flex-left">
+        <a class="uk-button uk-button-primary" asp-action="CreateCategory" asp-route-parent="@parent" asp-route-node="@nodeLevel">افزودن</a>
+        @if (parent > 0)
+        {
+            <a asp-action="Category" asp-controller="Admin" asp-route-parent="@parentOfParent" class="uk-button uk-button-secondary uk-margin-small-right">بازگشت</a>
+        }
+    </div>
+</div>
+<div class="box">
+    @if (Model.Any())
+    {
+        <div class="uk-overflow-auto">
+            <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-table-middle">
+                <thead>
+                    <tr>
+                        <th width="50">@Html.DisplayNameFor(model => model.Sort)</th>
+                        <th>@Html.DisplayNameFor(model => model.Picture)</th>
+                        <th>@Html.DisplayNameFor(model => model.Name)</th>
+                        <th>@Html.DisplayNameFor(model => model.Route)</th>
+                        <th>@Html.DisplayNameFor(model => model.IsActive)</th>
+                        <th width="60">زیر دسته</th>
+                        <th width="60">ویژگی ها</th>
+                        <th width="60">محصولات</th>
+                        <th width="60">ویرایش</th>
+                        @*<th width="60">حذف</th>*@
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr class="uk-text-center">
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Sort)
+                            </td>
+                            <td>
+                                <div uk-lightbox>
+                                    <a href="~/img/category/@item.Picture">
+                                        <img src="~/img/category/@item.Picture" alt="@item.Route" width="55" class="uk-border-rounded" />
+                                    </a>
+                                </div>
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Name)
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Route)
+                            </td>
+                            <td>
+                                @if (item.IsActive)
+                                {
+                                    <span class="uk-text-success">فعال</span>
+                                }
+                                else
+                                {
+                                    <span class="uk-text-danger">غیر فعال</span>
+                                }
+                            </td>
+                            <td><a asp-action="Category" asp-controller="Admin" asp-route-parent="@item.Id" class="uk-button uk-button-primary uk-button-small"><i class="far fa-eye"></i></a></td>
+                            @if (item.ParentId.Equals(0))
+                            {
+                                <td><a asp-action="ShowAttr" asp-controller="Admin" asp-route-catId="@item.Id" class="uk-button uk-button-primary uk-button-small"><i class="fas fa-code-branch"></i></a></td>
+                            }
+                            else
+                            {
+                                <td><button class="uk-button uk-button-default uk-button-small" disabled><i class="fas fa-code-branch"></i></button></td>
+                            }
+                            @if (item.IsLastNode)
+                            {
+                                <td><a asp-action="Products" asp-route-categoryId="@item.Id" target="_blank" class="uk-button uk-button-primary uk-button-small"><i class="fas fa-suitcase"></i></a></td>
+                            }
+                            else
+                            {
+                                <td><button class="uk-button uk-button-default uk-button-small" disabled><i class="fas fa-suitcase"></i></button></td>
+                            }
+                            <td><a asp-action="EditCategory" asp-route-id="@item.Id" class="uk-button uk-button-primary uk-button-small"><i class="far fa-edit"></i></a></td>
+                            @*@if (item.IsLastNode)
+                            {
+                                <td><a class="uk-button uk-button-primary uk-button-small" onclick="remove(@item.Id)"><i class="fas fa-trash-alt"></i></a></td>
+                            }
+                            else
+                            {
+                                <td><button class="uk-button uk-button-default uk-button-small" disabled><i class="fas fa-trash-alt"></i></button></td>
+                            }*@
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="uk-margin-medium-top uk-margin-medium-bottom">
+            <div class="uk-grid-large uk-text-center uk-child-width-1-1" uk-grid>
+                <div><i class="fas fa-4x fa-exclamation-triangle uk-text-danger"></i></div>
+                <div>
+                    <h2>نتیجه ای یافت نشد.</h2>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+<div id="delete-modal" class="uk-flex-top" uk-modal>
+    <div class="uk-modal-dialog uk-modal-body uk-text-center uk-margin-auto-vertical">
+        <form id="delete-form" method="post" asp-action="DeleteCategory" asp-controller="Admin">
+            <input type="hidden" name="id" />
+            <h3>آیا از حذف این مورد اطمینان دارید؟</h3>
+            <h4 class="uk-text-warning">تمامی محصولات، گالری محصولات، تگ های اختصاص داده شده به محصولات، ویژگی های اختصاص داده شده به محصولات، ویژگی ها، مقادیر ویژگی ها که مرتبط با این دسته هستند حذف خواهد شد.</h4>
+            <h5 class="uk-text-danger">این عملیات بهتر است ممکن است زمان زیادی ببرد. لطفا در ساعات کم بازدید یا بدون بازدید سایت این عملیات را انجام دهید. از یک اینترنت بدون قطع و وصلی و پر سرعت استفاده نمایید و تا پایان عملیات مرورگر خود را نبندید در غیر این صورت سیستم دچار اسیب خواهد شد!</h5>
+            <p class="uk-text-danger uk-text-bold">هشدار! این عملیات قابل بازگشت نیست</p>
+            <div class="uk-modal-footer uk-text-center">
+                <button class="uk-button uk-button-primary" onclick="$('#delete-form').submit()" type="button">بلی</button>
+                <button class="uk-button uk-button-danger uk-modal-close" type="button">خیر</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div id="edit-modal" uk-modal></div>

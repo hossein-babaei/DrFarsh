@@ -1,0 +1,20 @@
+﻿
+@{
+    ViewData["Title"] = "عدم دسترسی";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+@section Meta{
+    <meta name="robots" content="none" />
+    <title>@ViewData["Title"]</title>
+}
+
+<div class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+    <div>
+        <div class="uk-padding uk-text-center main-color">
+            <i uk-icon="icon:ban; ratio:5"></i>
+        </div>
+    </div>
+    <div>
+        <p class="uk-text-light uk-text-center xl">شما به این قسمت دسترسی ندارید.</p>
+    </div>
+</div>

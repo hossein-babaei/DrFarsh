@@ -1,0 +1,133 @@
+﻿@model Comment
+@using X.PagedList
+@using X.PagedList.Mvc.Core
+
+@{
+    string type = ViewBag.type;
+    if (type.Equals("confirmed"))
+    {
+        ViewData["Title"] = "نقد و بررسی های تایید شده";
+        ViewData["pageId"] = 200;
+    }
+    else
+    {
+        ViewData["Title"] = "نقد و بررسی های تایید نشده";
+        ViewData["pageId"] = 201;
+    }
+    var data = ViewBag.data as IPagedList<Comment>;
+    int i = 1;
+    int p = data.PageNumber;
+    if (p > 1)
+    {
+        i = (10 * p) - (10 - 1);
+    }
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+@section Scripts{ 
+    <script>
+        function showDetail(id) {
+            preloader();
+            $.post('@Url.Action("CommentDetail")', { 'id': id }, function (r) {
+                $('#detail-modal').html(r);
+                parseValidator('#detail-modal form');
+            }, 'html').then(function () {
+                preloader();
+                UIkit.modal('#detail-modal').show();
+            });
+        }
+        function remove(id) {
+            $('#delete-modal input').val(id);
+            UIkit.modal('#delete-modal').show();
+        }
+    </script>
+}
+<div class="uk-grid-collapse uk-child-width-1-1@s uk-margin-bottom" uk-grid>
+    <div class="uk-width-auto@m">
+        <ul class="uk-breadcrumb">
+            <li><a asp-action="Index" asp-controller="Admin">داشبورد</a></li>
+            <li><span>@ViewData["Title"]</span></li>
+        </ul>
+    </div>
+    <div class="uk-width-expand@m uk-flex uk-flex-left"></div>
+</div>
+<div id="append" class="box">
+    @if (data.Any())
+    {
+        <div class="uk-overflow-auto">
+            <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-table-middle">
+                <thead>
+                    <tr>
+                        <th>ردیف</th>
+                        <th>@Html.DisplayNameFor(model => model.Title)</th>
+                        <th>@Html.DisplayNameFor(model => model.Date)</th>
+                        <th>نام و نام خانوادگی</th>
+                        <th>@Html.DisplayNameFor(model => model.IsConfirmed)</th>
+                        <th width="50">جزئیات</th>
+                        <th width="50">حذف</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in data)
+                    {
+                        var pd = new PersianDateTime(item.Date);
+                        <tr class="uk-text-center">
+                            <td>
+                                @i
+                            </td>
+                            <td>
+                                @Html.DisplayFor(modelItem => item.Title)
+                            </td>
+                            <td class="sm" dir="ltr">
+                                @pd.ToShortDateString() - @pd.ToLongTimeString()
+                            </td>
+                            <td>
+                                @item.ApplicationUser.Firstname @item.ApplicationUser.Lastname
+                            </td>
+                            <td>
+                                @if (item.IsConfirmed)
+                                {
+                                    <span class="uk-text-success">تایید شده</span>
+                                }
+                                else
+                                {
+                                    <span class="uk-text-danger">تایید نشده</span>
+                                }
+                            </td>
+                            <td><a class="uk-button uk-button-primary uk-button-small" onclick="showDetail(@item.Id)"><i class="far fa-eye"></i></a></td>
+                            <td><a class="uk-button uk-button-primary uk-button-small" onclick="remove(@item.Id)"><i class="fas fa-trash-alt"></i></a></td>
+                        </tr>
+                        i++;
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="uk-text-center uk-width-1-1 uk-margin-top" dir="ltr">
+            @Html.PagedListPager(data, page => Url.Action("Comment", new { pageNumber = page, type = type }))
+        </div>
+    }
+    else
+    {
+        <div class="uk-margin-medium-top uk-margin-medium-bottom">
+            <div class="uk-grid-large uk-text-center uk-child-width-1-1" uk-grid>
+                <div><i class="fas fa-4x fa-exclamation-triangle uk-text-danger"></i></div>
+                <div>
+                    <h2>نتیجه ای یافت نشد.</h2>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+<div id="delete-modal" class="uk-flex-top" uk-modal>
+    <div class="uk-modal-dialog uk-modal-body uk-text-center uk-margin-auto-vertical">
+        <form id="delete-form" method="post" asp-action="DeleteComment" asp-controller="Admin">
+            <input type="hidden" name="id" />
+            <h3>آیا از حذف این مورد اطمینان دارید؟</h3>
+            <p class="uk-text-danger uk-text-bold">هشدار! این عملیات قابل بازگشت نیست</p>
+            <div class="uk-modal-footer uk-text-center">
+                <button class="uk-button uk-button-primary" onclick="$('#delete-form').submit()" type="button">بلی</button>
+                <button class="uk-button uk-button-danger uk-modal-close" type="button">خیر</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div id="detail-modal" uk-modal></div>

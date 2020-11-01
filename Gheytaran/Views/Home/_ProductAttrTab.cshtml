@@ -1,0 +1,14 @@
+﻿@model List<ProductSpecsVM>
+<div id="specs" class="uk-grid-small uk-grid-divider uk-child-width-1-1" data-uk-grid>
+    @foreach (var item in Model)
+    {
+        <div class="uk-grid-small" data-uk-grid>
+            <div class="uk-width-auto ttl">
+                <div class="attr-ttl">@item.Name</div>
+            </div>
+            <div class="val uk-width-expand">
+                <div class="attr-val">@item.Value</div>
+            </div>
+        </div>
+    }
+</div>

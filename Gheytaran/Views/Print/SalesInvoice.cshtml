@@ -1,0 +1,144 @@
+﻿@model Order
+@{
+    Layout = null;
+    int i = 1;
+    double invoiceSum = Model.OrderDetails.Sum(a => a.Quantity * a.Price) + Model.PostPrice.Value;
+    var discount = invoiceSum - Model.PaymentAmount.Value;
+    var orderAdditionalInfo = Newtonsoft.Json.JsonConvert.DeserializeObject<OrderAdditionalInfoVM>(Model.AdditionalInfo);
+}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>فاکتور فروش شماره @Model.Number</title>
+    <link href="~/lib/uikit/css/uikit-rtl.min.css" rel="stylesheet" />
+    <link href="~/css/print.min.css" rel="stylesheet" asp-append-version="true" />
+    <script src="~/lib/uikit/js/uikit-core.min.js"></script>
+</head>
+<body class="uk-position-relative">
+    <button id="btn" class="uk-button uk-button-primary uk-button-large uk-border-rounded"><i uk-icon="icon: print; ratio:2.5"></i></button>
+    <div class="uk-container uk-container-expand">
+        <div class="uk-grid-small uk-child-width-1-1 uk-position-relative" style="margin-top:8px" uk-grid>
+            <div class="uk-width-auto uk-flex uk-flex-middle">
+                <img id="logo" src="~/img/logo.png" alt="logo" />
+            </div>
+            <div class="uk-width-expand uk-flex-center uk-flex uk-flex-middle uk-text-bold">
+                فاکتور فروش
+            </div>
+            <div class="uk-width-auto xxs">
+                <p>تاریخ: <span dir="ltr">@(new PersianDateTime(Model.PaymentDate.Value).ToString("yyyy/MM/dd - HH:mm:ss"))</span></p>
+                <p>شماره فاکتور: @Model.Number</p>
+            </div>
+            <div>
+                <div class="box sm">
+                    <div class="uk-grid uk-grid-small uk-child-width-1-2 uk-text-center">
+                        <div><p>خریدار: @Model.ApplicationUser.Firstname @Model.ApplicationUser.Lastname</p></div>
+                        <div><p>تلفن: @Model.ApplicationUser.PhoneNumber</p></div>
+                    </div>
+                </div>
+            </div>
+            <div class="uk-position-relative">
+                <table id="tb0">
+                    <caption class="xxs">* قیمت ها به تومان می باشد.</caption>
+                    <thead>
+                        <tr>
+                            <th width="20">ردیف</th>
+                            <th>کالا</th>
+                            <th>قیمت واحد</th>
+                            <th width="35">تعداد</th>
+                            <th width="30">تخفیف (%)</th>
+                            <th>قیمت کل</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderDetails)
+                        {
+                            double sum = item.Price * item.Quantity;
+                            <tr class="uk-text-center">
+                                <td>@i</td>
+                                <td>@item.Product.Title</td>
+                                <td class="uk-text-bold">
+                                    <span>@item.Price.ToString("N0")</span>
+                                </td>
+                                <td>
+                                    @item.Quantity
+                                </td>
+                                <td class="uk-text-bold uk-text-success">
+                                    <span>@item.Discount</span>
+                                </td>
+                                <td class="uk-text-bold">
+                                    <span>@(((item.Price * item.Quantity) - (item.Price * item.Quantity * item.Discount / 100)).ToString("N0"))</span>
+                                    <span class="xs">تومان</span>
+                                </td>
+                            </tr>
+                            i++;
+                        }
+                        <tr>
+                            <td colspan="5" class="uk-text-left">جمع کل: </td>
+                            <td>@((invoiceSum - Model.PostPrice.Value - (invoiceSum - Model.PaymentAmount.Value)).ToString("N0"))</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="xxs">
+                <div class="uk-grid-small" uk-grid>
+                    <div class="uk-width-expand" uk-leader="fill: .">تعداد کل کالا: </div>
+                    <div>@Model.OrderDetails.Sum(a => a.Quantity) عدد</div>
+                </div>
+                <div class="uk-grid-small" style="margin-top:8px" uk-grid>
+                    <div class="uk-width-expand" uk-leader="fill: .">هزینه بسته بندی و ارسال: </div>
+                    @if (Model.PostPrice.Value == 0)
+                    {
+                        <div>رایگان</div>
+                    }
+                    else
+                    {
+                        <div>@Model.PostPrice.Value.ToString("N0")</div>
+                    }
+                </div>
+                <div class="uk-grid-small" style="margin-top:8px" uk-grid>
+                    <div class="uk-width-expand" uk-leader="fill: .">جمع کل با احتساب هزینه ارسال: </div>
+                    <div>@invoiceSum.ToString("N0") تومان</div>
+                </div>
+                <div class="uk-grid-small" style="margin-top:8px" uk-grid>
+                    <div class="uk-width-expand" uk-leader="fill: .">میزان تخفیف: </div>
+                    @if (invoiceSum != Model.PaymentAmount.Value)
+                    {
+                        <div>@((invoiceSum - Model.PaymentAmount.Value).ToString("N0")) تومان</div>
+                    }
+                    else
+                    {
+                        <div>بدون تخفیف</div>
+                    }
+                </div>
+                <div class="uk-grid-small" style="margin-top:8px" uk-grid>
+                    <div class="uk-width-expand" uk-leader="fill: .">قابل پرداخت: </div>
+                    <div>@Model.PaymentAmount.Value.ToString("N0") تومان</div>
+                </div>
+            </div>
+            <div>
+                <div class="box xxs">
+                    <p>پرداختی <span>@Model.PaymentAmount.Value.ToString("N0")</span> تومان از طریق @Model.PaymentPortal.Title با شماره پیگیری <span>@Model.RefId</span></p>
+                    @if (invoiceSum != Model.PaymentAmount.Value)
+                    {
+                        <p class="no-margin">جمع کل تخفیف این خرید <span>@((invoiceSum - Model.PaymentAmount.Value).ToString("N0"))</span>  تومان</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="~/lib/jquery/jquery.min.js"></script>
+    <script src="~/lib/uikit/js/uikit-icons.min.js"></script>
+    <script src="~/lib/uikit/js/components/notification.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            setTimeout(function () {
+                window.print();
+            }, 500);
+        });
+        $('#btn').click(function () {
+            window.print();
+        });
+    </script>
+</body>
+</html>

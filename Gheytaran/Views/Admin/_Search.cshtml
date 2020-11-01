@@ -1,0 +1,91 @@
+﻿@model Order
+@using X.PagedList
+@using X.PagedList.Mvc.Core
+
+@{
+    var data = ViewBag.data as IPagedList<Order>;
+    int i = 1;
+    if (data.PageNumber > 1)
+    {
+        i = (data.PageSize * data.PageNumber) - (data.PageSize - 1);
+    }
+}
+@if (data.Count() > 0)
+{
+    <div class="uk-overflow-auto">
+        <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-table-middle">
+            <thead>
+                <tr>
+                    <th>ردیف</th>
+                    <th>مشتری</th>
+                    <th>زمان پرداخت</th>
+                    <th>شناسه مرجع</th>
+                    <th>درگاه پرداخت</th>
+                    <th>جمع کل</th>
+                    <th>میزان تخفیف</th>
+                    <th>هزینه ارسال</th>
+                    <th>مبلغ پرداختی</th>
+                    <th width="50">جزئیات</th>
+                    @*<th width="50">پرینت</th>*@
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in data)
+                {
+                    var pd = new PersianDateTime(item.PaymentDate.Value);
+                    var totalPrice = item.OrderDetails.Sum(a => a.Price * a.Quantity) + item.PostPrice.Value;
+                    var discount = totalPrice - item.PaymentAmount.Value;
+                    <tr class="uk-text-center sm">
+                        <td>
+                            @i
+                        </td>
+                        <td>@item.ApplicationUser.UserName</td>
+                        <td dir="ltr">
+                            @pd.ToShortDateString()<br />@pd.ToLongTimeString()
+                        </td>
+                        <td>@item.RefId</td>
+                        <td>@item.PaymentPortal.Title</td>
+                        <td>@totalPrice.ToString("N0")</td>
+                        @if (discount == 0)
+                        {
+                            <td>بدون تخفیف</td>
+                        }
+                        else
+                        {
+                            <td>@discount.ToString("N0")</td>
+                        }
+                        @if (item.PostPrice.Value == 0)
+                        {
+                            <td>رایگان</td>
+                        }
+                        else
+                        {
+                            <td>@item.PostPrice.Value.ToString("N0")</td>
+                        }
+                        <td>@item.PaymentAmount.Value.ToString("N0")</td>
+                        <td><a class="uk-button uk-button-primary uk-button-small" onclick="detail('@item.Id')"><i class="fas fa-eye"></i></a></td>
+                        @*<td><a asp-action="SalesInvoice" asp-controller="Print" asp-route-id="@item.Id" asp-route-type="checklist" target="_blank" class="uk-button uk-button-primary uk-button-small"><i class="fas fa-print"></i></a></td>*@
+                    </tr>
+                    i++;
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (data.PageCount > 1)
+    {
+        <div class="uk-text-center uk-width-1-1 uk-margin-top" dir="ltr">
+            @Html.PagedListPager(data, page => Url.Action("Search", new { pageNumber = page, param = ViewBag.param, filterBy = ViewBag.filterBy }), X.PagedList.Mvc.Core.Common.PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "append", LoadingElementId = "preloader", OnSuccess = "goUp" }))
+        </div>
+    }
+}
+else
+{
+    <div class="uk-margin-medium-top uk-margin-medium-bottom">
+        <div class="uk-grid-large uk-text-center uk-child-width-1-1" uk-grid>
+            <div><i class="fas fa-4x fa-exclamation-triangle uk-text-danger"></i></div>
+            <div>
+                <h2>نتیجه ای یافت نشد.</h2>
+            </div>
+        </div>
+    </div>
+}

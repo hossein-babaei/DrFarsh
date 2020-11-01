@@ -1,0 +1,90 @@
+﻿
+@{
+    ViewData["pageId"] = 100;
+    ViewData["Title"] = "جستجوی فاکتور";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+@section Scripts{
+    <script src="~/lib/jquery-unobtrusive-ajax/jquery.unobtrusive-ajax.min.js"></script>
+    <script>
+        $('#search-modal form').submit(function (e) {
+            e.preventDefault();
+            filter();
+        });
+        function detail(id) {
+            preloader();
+            $.post('@Url.Action("Order")', { 'id': id }, function (r) {
+                $('#detail-modal').html(r);
+                UIkit.modal('#detail-modal').show();
+            }, 'html').then(function () {
+                preloader();
+            });
+        }
+        function filter() {
+            preloader();
+            var data = $('#search-modal form').serialize();
+            if ($('#search-modal #param').val() != '' && $('#search-modal #param').val() != ' ') {
+                $.post('@Url.Action("Search")', data, function (r) {
+                    $('#append').addClass('box');
+                    $('#append').html(r);
+                }, 'html').then(function () {
+                    UIkit.modal('#search-modal').hide();
+                    preloader();
+                });
+            } else {
+                UIkit.notification({ message: 'لطفا مقدار مورد نظر را وارد نمایید.', status: 'danger', pos: 'bottom-center', timeout: 5000 });
+                preloader();
+            }
+        }
+    </script>
+}
+<div class="uk-grid-collapse uk-child-width-1-1@s uk-margin-bottom" uk-grid>
+    <div class="uk-width-auto@m">
+        <ul class="uk-breadcrumb">
+            <li><a asp-action="Index" asp-controller="Admin">داشبورد</a></li>
+            <li><span>@ViewData["Title"]</span></li>
+        </ul>
+    </div>
+    <div class="uk-width-expand@m uk-flex uk-flex-left">
+        <a class="uk-button uk-button-primary" href="#search-modal" uk-toggle><i uk-icon="search"></i></a>
+    </div>
+</div>
+<div id="append">
+    <div class="box">
+        <div class="uk-margin-medium-top uk-margin-medium-bottom">
+            <div class="uk-grid-large uk-text-center uk-child-width-1-1" uk-grid>
+                <div><i class="fas fa-4x fa-exclamation-triangle uk-text-warning"></i></div>
+                <div>
+                    <h3>برای جستجوی فاکتور <a uk-toggle="#search-modal">اینــجـا</a> را کلیک کنید یا از دکمه جستجو در بالای صفحه استفاده نمائید.</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="search-modal" uk-modal>
+    <div class="uk-modal-dialog">
+        <div class="uk-modal-header uk-light">
+            <h2 class="uk-modal-title">جستجوی فاکتور</h2>
+        </div>
+        <div class="uk-modal-body">
+            <form>
+                <div class="uk-margin uk-grid-medium uk-child-width-auto uk-grid">
+                    <label><input class="uk-radio" type="radio" name="filterBy" value="number" checked> شماره فاکتور</label>
+                    <label><input class="uk-radio" type="radio" name="filterBy" value="mobile"> شماره موبایل</label>
+                </div>
+                <div>
+                    <label class="uk-form-label"></label>
+                    <input class="uk-input uk-border-rounded" id="param" name="param" autocomplete="off" placeholder="در این قسمت تایپ نمائید..." />
+                </div>
+            </form>
+            <div class="uk-margin-top uk-text-center">
+                <a asp-action="Search" asp-controller="Admin" class="uk-button uk-button-text">ریست کردن نتایج</a>
+            </div>
+        </div>
+        <div class="uk-modal-footer uk-text-center">
+            <button class="uk-button uk-button-primary" type="button" onclick="filter()">مشاهده نتایج</button>
+            <button class="uk-button uk-button-danger uk-modal-close" type="button">بازگشت</button>
+        </div>
+    </div>
+</div>
+<div id="detail-modal" class="uk-modal-full" uk-modal="bg-close: false"></div>

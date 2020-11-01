@@ -1,0 +1,85 @@
+﻿
+@model ReplyContactMessageVM
+@{
+    ViewData["pageId"] = 6;
+    ViewData["Title"] = "پاسخ به تماس کاربر";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var userContact = (ContactUs)ViewData["userContact"];
+}
+
+@section Scripts{
+    <script src="~/lib/ckeditor/ckeditor.js"></script>
+    <script>
+        CKEDITOR.replace('ContactAnswer', {
+            customConfig: '/lib/ckeditor/Config.js'
+        });
+    </script>
+}
+
+<div class="uk-grid-collapse uk-child-width-1-1@s uk-margin-bottom" uk-grid>
+    <div class="uk-width-auto@m">
+        <ul class="uk-breadcrumb">
+            <li><a asp-action="Index" asp-controller="Admin">داشبورد</a></li>
+            <li><a asp-action="Contact" asp-controller="Admin">تماس با ما</a></li>
+            <li><span>@ViewData["Title"]</span></li>
+        </ul>
+    </div>
+    <div class="uk-width-expand@m uk-flex uk-flex-left">
+        <a class="uk-button uk-button-secondary" asp-controller="Admin" asp-action="Contact">بازگشت</a>
+    </div>
+</div>
+
+<form id="create-form" asp-action="ReplyContactUs" asp-controller="Message" method="post" role="form">
+    <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+        <div>
+            <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+                <input type="hidden" asp-for="ContactId" value="@userContact.Id" class="uk-input uk-border-rounded" />
+        </div>
+        <div>
+            <div class="box">
+                <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+                    <div><h4>اطلاعات پیغام</h4></div>
+                    <div>
+                        <ul class="uk-list uk-list-divider">
+                            <li>
+                                <span>نام کاربر:</span>&emsp;
+                                <span>@userContact.FullName</span>
+                            </li>
+                            <li>
+                                <span>ایمیل:</span>&emsp;
+                                <span>@userContact.Email</span>
+                            </li>
+                            @if (!string.IsNullOrWhiteSpace(userContact.PhoneNumber))
+                            {
+                                <li>
+                                    <span>تلفن همراه:</span>&emsp;
+                                    <span>@userContact.PhoneNumber</span>
+                                </li>
+                            }
+                            <li>
+                                <span>موضوع:</span>&emsp;
+                                <span>@userContact.Subject</span>
+                            </li>
+                            <li>
+                                <pre class="yekan">@userContact.Message</pre>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="box">
+                <label asp-for="ContactAnswer" class="uk-form-label"></label>
+                <textarea asp-for="ContactAnswer" class="uk-input uk-border-rounded"></textarea>
+                <span asp-validation-for="ContactAnswer" class="uk-text-danger"></span>
+            </div>
+        </div>
+        <div>
+            <div class="box uk-text-center">
+                <button type="submit" class="uk-button uk-button-primary">ارسال ایمیل</button>
+            </div>
+        </div>
+    </div>
+</form>

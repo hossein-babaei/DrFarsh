@@ -1,0 +1,57 @@
+﻿@model Address
+@{
+    string userId = (string)ViewData["userId"];
+}
+<div id="create-modal" uk-modal>
+    <div class="uk-modal-dialog">
+        <div class="uk-modal-header uk-light">
+            <h2 class="uk-modal-title">افزودن آدرس و گیرنده جدید</h2>
+        </div>
+        <div class="uk-modal-body">
+            <form id="create-form" asp-action="Address" method="post">
+                <input asp-for="UserId" type="hidden" value="@userId" />
+                <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+                <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+                    <div>
+                        <label asp-for="ReceiverName" class="uk-form-label"></label>
+                        <input asp-for="ReceiverName" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="ReceiverName" class="uk-text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="PhoneNumber" class="uk-form-label"></label>
+                        <input asp-for="PhoneNumber" dir="ltr" maxlength="11" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="PhoneNumber" class="uk-text-danger"></span>
+                    </div>
+                    <div class="uk-width-1-2@m">
+                        <label class="uk-form-label">استان</label>
+                        <select asp-for="StateId" onchange="getCity(this)">
+                            <option value="0" selected="selected">لطفا یک استان انتخاب کنید...</option>
+                        </select>
+                        <span asp-validation-for="StateId" class="uk-text-danger"></span>
+                    </div>
+                    <div class="uk-width-1-2@m">
+                        <label class="uk-form-label">شهر</label>
+                        <select asp-for="CityId">
+                            <option value="0" selected="selected">لطفا یک شهر انتخاب کنید...</option>
+                        </select>
+                        <span asp-validation-for="CityId" class="uk-text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="PostalAddress" class="uk-form-label"></label>
+                        <textarea asp-for="PostalAddress" rows="3" class="uk-textarea uk-border-rounded"></textarea>
+                        <span asp-validation-for="PostalAddress" class="uk-text-danger"></span>
+                    </div>
+                    <div>
+                        <label asp-for="PostalCode" class="uk-form-label"></label>
+                        <input asp-for="PostalCode" dir="ltr" maxlength="10" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="PostalCode" class="uk-text-danger"></span>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="uk-modal-footer uk-text-center">
+            <button class="uk-button uk-button-primary uk-border-rounded" type="button" onclick="$('#create-form').submit()">ثبت اطلاعات</button>
+            <button class="uk-button uk-button-danger uk-border-rounded uk-modal-close" type="button">بازگشت</button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,358 @@
+﻿@model HomeVM
+@using Helpers
+@inject ILinkTools _linkTools
+
+@{
+    ViewData["Panel"] = false;
+    Calculator calculator = new Calculator();
+}
+@section Meta{
+    <title>@Model.Title</title>
+    <meta name="description" content="@Model.Description" />
+    <link rel="canonical" href="@Model.Domain" />
+}
+@section Links{
+    <link href="~/lib/swiper/css/swiper.min.css" rel="stylesheet" />
+}
+@section Scripts{
+    <environment include="Development">
+        <script src="~/lib/swiper/js/swiper.js"></script>
+        <script src="~/js/home.js" asp-append-version="true"></script>
+    </environment>
+    <environment exclude="Development">
+        <script src="~/lib/swiper/js/swiper.min.js"></script>
+        <script src="~/js/home.min.js" asp-append-version="true"></script>
+    </environment>
+    <script defer src="~/lib/uikit/js/components/parallax.min.js"></script>
+}
+<div class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+
+    <div>
+        <div class="uk-container uk-container-large">
+            <div id="main-slider" class="swiper-container uk-box-shadow-small">
+                <div class="swiper-wrapper">
+                    @foreach (var item in Model.MainSlider)
+                    {
+                        <a class="swiper-slide uk-display-block" href="@item.Link">
+                            <picture>
+                                <source media="(max-width: 425px)" srcset="/img/slider/@item.ImageSm">
+                                <source media="(min-width: 426px)" srcset="/img/slider/@item.Image">
+                                <img src="/img/slider/@item.Image" alt="@item.Title">
+                            </picture>
+                        </a>
+                    }
+                </div>
+                <!-- Add Pagination -->
+                <div class="swiper-pagination swiper-pagination-white"></div>
+                <!-- Navigation -->
+                <div class="swiper-button-next swiper-button-white"></div>
+                <div class="swiper-button-prev swiper-button-white"></div>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <div id="special-offer" class="bg-color uk-padding uk-padding-remove-horizontal">
+            <div class="uk-container uk-container-large uk-position-relative">
+                <div class="swiper-container">
+                    <div class="swiper-wrapper uk-flex uk-flex-middle">
+                        <div class="swiper-slide uk-text-center first-slide uk-text-center">
+                            <div role="img"></div>
+                            <p class="uk-text-light">تـخـــفـــیــــف <br /> شگفت انگیز</p>
+                        </div>
+                        @foreach (var item in Model.SpecialDiscount)
+                        {
+                            var ttl = _linkTools.EncodePersianLink(item.Title);
+
+                            <a class="swiper-slide product-slide uk-display-block uk-box-shadow-small uk-box-shadow-hover-medium uk-position-relative" title="@item.Title" asp-action="Product" asp-route-id="@item.Id" asp-route-title="@ttl">
+                                <div class="uk-text-center">
+                                    <img class="swiper-lazy home-prd-pic" data-src="/img/product/@item.Id/md-@item.Picture" alt="@item.Title" />
+                                    <div class="swiper-lazy-preloader"></div>
+                                </div>
+                                <div class="prd-title">
+                                    <p class="uk-text-bold ttl sm">@item.Title</p>
+                                    <p class="uk-text-muted uk-text-light uk-margin-remove xs">@item.Size</p>
+                                </div>
+                                @if (item.Variants.Stock == 0)
+                                {
+                                    <div class="uk-heading-line uk-text-center"><span class="main-color">اتمام موجودی</span></div>
+                                }
+                                else
+                                {
+                                    if (item.Variants.Discount > 0)
+                                    {
+                                        var discount = calculator.CalcDiscount(item.Variants.Price, item.Variants.Discount);
+                                        <div class="uk-text-left">
+                                            <span class="off-badge">@item.Variants.Discount%</span>
+                                            <span class="uk-text-muted uk-text-light price line-through">@item.Variants.Price.ToString("N0") <span class="uk-visible@m">تومان</span></span>
+                                        </div>
+                                        <div class="main-color uk-text-left uk-text-bold">
+                                            <span class="price">@((item.Variants.Price - discount).ToString("N0")) تومان</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="main-color uk-text-left uk-text-bold">
+                                            <span class="price">@item.Variants.Price.ToString("N0") تومان</span>
+                                        </div>
+                                    }
+                                }
+                            </a>
+                        }
+                        <a asp-action="TagPage" asp-route-key="special-off" class="swiper-slide uk-display-block last-slide">
+                            <div class="uk-flex uk-flex-center uk-flex-middle">
+                                <div class="uk-text-center">
+                                    <span class="uk-border-circle" data-uk-icon="icon: arrow-right; ratio: 2.7"></span>
+                                    <p class="uk-text-light">مشاهده همه</p>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <!-- Navigation -->
+                <div class="swiper-button-next swiper-button-white"></div>
+                <div class="swiper-button-prev swiper-button-white"></div>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <div class="uk-container uk-container-large">
+            <div id="reveal" class="uk-grid-medium uk-child-width-1-2 uk-child-width-1-4@m uk-text-center" data-uk-grid>
+                <div>
+                    <div class="icon shipping" role="img"></div>
+                    <h3 class="uk-text-bold uk-h4">ارسال رایگان</h3>
+                    <h4 class="uk-text-muted uk-h5">ارسال رایگان به سراسر کشور</h4>
+                </div>
+                <div>
+                    <div class="icon rant" role="img"></div>
+                    <h3 class="uk-text-bold uk-h4">خرید بدون واسطه</h3>
+                    <h4 class="uk-text-muted uk-h5">خرید مستقیم و بدون واسطه</h4>
+                </div>
+                <div>
+                    <div class="icon garantee" role="img"></div>
+                    <h3 class="uk-text-bold uk-h4">دو سال گارانتی</h3>
+                    <h4 class="uk-text-muted uk-h5">دو سال گارانتی محصول</h4>
+                </div>
+                <div>
+                    <div class="icon warranty" role="img"></div>
+                    <h3 class="uk-text-bold uk-h4">ضمانت اصالت کالا</h3>
+                    <h4 class="uk-text-muted uk-h5">تضمین اصالت و کیفیت کالا</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.MostSales.Count >= 3)
+    {
+        <div>
+            <div id="most-sales" class="uk-container uk-container-large uk-position-relative">
+                <div class="product-slider-head uk-grid-small" data-uk-grid>
+                    <div class="uk-width-expand">
+                        <h2 class="uk-h5 uk-text-bold">محصولات پرفروش</h2>
+                    </div>
+                    <a asp-action="TagPage" asp-route-key="most-sales" class="uk-width-auto main-color">
+                        <span class="uk-text-bold view-all">مشاهده همه</span>
+                        <span data-uk-icon="icon: arrow-right; ratio: 1"></span>
+                    </a>
+                </div>
+                <div class="swiper-container product-slider">
+                    <div class="swiper-wrapper uk-flex uk-flex-middle">
+                        @foreach (var item in Model.MostSales)
+                        {
+                            var ttl = _linkTools.EncodePersianLink(item.Title);
+
+                            <a class="swiper-slide product-slide uk-display-block uk-box-shadow-small uk-box-shadow-hover-medium uk-position-relative" title="@item.Title" asp-action="Product" asp-route-id="@item.Id" asp-route-title="@ttl">
+                                <div class="uk-text-center">
+                                    <img class="swiper-lazy home-prd-pic" data-src="/img/product/@item.Id/md-@item.Picture" alt="@item.Title" />
+                                    <div class="swiper-lazy-preloader"></div>
+                                </div>
+                                <div class="prd-title">
+                                    <p class="uk-text-bold ttl sm">@item.Title</p>
+                                    <p class="uk-text-muted uk-text-light uk-margin-remove xs">@item.Size</p>
+                                </div>
+                                @if (item.Stock == 0)
+                                {
+                                    <div class="uk-heading-line uk-text-center"><span class="main-color">اتمام موجودی</span></div>
+                                }
+                                else
+                                {
+                                    if (item.Discount > 0)
+                                    {
+                                        var discount = calculator.CalcDiscount(item.Price, item.Discount);
+                                        <div class="uk-text-left">
+                                            <span class="off-badge">@item.Discount%</span>
+                                            <span class="uk-text-muted uk-text-light price line-through">@item.Price.ToString("N0") <span class="uk-visible@m">تومان</span></span>
+                                        </div>
+                                        <div class="main-color uk-text-left uk-text-bold">
+                                            <span class="price">@((item.Price - discount).ToString("N0")) تومان</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="main-color uk-text-left uk-text-bold">
+                                            <span class="price">@item.Price.ToString("N0") تومان</span>
+                                        </div>
+                                    }
+                                }
+                            </a>
+                        }
+                    </div>
+                    <!-- Navigation -->
+                    <div class="swiper-button-next"></div>
+                    <div class="swiper-button-prev"></div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (Model.PopularProducts.Count >= 3)
+    {
+        <div>
+            <div id="popular" class="uk-container uk-container-large uk-position-relative">
+                <div class="product-slider-head uk-grid-small" data-uk-grid>
+                    <div class="uk-width-expand">
+                        <h2 class="uk-h5 uk-text-bold">محصولات محبوب</h2>
+                    </div>
+                    <a asp-action="TagPage" asp-route-key="popular" class="uk-width-auto main-color">
+                        <span class="uk-text-bold view-all">مشاهده همه</span>
+                        <span data-uk-icon="icon: arrow-right; ratio: 1"></span>
+                    </a>
+                </div>
+                <div class="swiper-container product-slider">
+                    <div class="swiper-wrapper uk-flex uk-flex-middle">
+                        @foreach (var item in Model.PopularProducts)
+                        {
+                            var ttl = _linkTools.EncodePersianLink(item.Title);
+
+                            <a class="swiper-slide product-slide uk-display-block uk-box-shadow-small uk-box-shadow-hover-medium uk-position-relative" title="@item.Title" asp-action="Product" asp-route-id="@item.Id" asp-route-title="@ttl">
+                                <div class="uk-text-center">
+                                    <img class="swiper-lazy home-prd-pic" data-src="/img/product/@item.Id/md-@item.Picture" alt="@item.Title" />
+                                    <div class="swiper-lazy-preloader"></div>
+                                </div>
+                                <div class="prd-title">
+                                    <p class="uk-text-bold ttl sm">@item.Title</p>
+                                    <p class="uk-text-muted uk-text-light uk-margin-remove xs">@item.Size</p>
+                                </div>
+                                @if (item.Variants.Stock == 0)
+                                {
+                                    <div class="uk-heading-line uk-text-center"><span class="main-color">اتمام موجودی</span></div>
+                                }
+                                else
+                                {
+                                    if (item.Variants.Discount > 0)
+                                    {
+                                        var discount = calculator.CalcDiscount(item.Variants.Price, item.Variants.Discount);
+                                        <div class="uk-text-left">
+                                            <span class="off-badge">@item.Variants.Discount%</span>
+                                            <span class="uk-text-muted uk-text-light price line-through">@item.Variants.Price.ToString("N0") <span class="uk-visible@m">تومان</span></span>
+                                        </div>
+                                        <div class="main-color uk-text-left uk-text-bold">
+                                            <span class="price">@((item.Variants.Price - discount).ToString("N0")) تومان</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="main-color uk-text-left uk-text-bold">
+                                            <span class="price">@item.Variants.Price.ToString("N0") تومان</span>
+                                        </div>
+                                    }
+                                }
+                            </a>
+                        }
+                    </div>
+                    <!-- Navigation -->
+                    <div class="swiper-button-next"></div>
+                    <div class="swiper-button-prev"></div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (Model.Brands.Count >= 3)
+    {
+        <div>
+            <div class="uk-container uk-container-large uk-position-relative">
+                <div class="product-slider-head uk-grid-small" data-uk-grid>
+                    <div class="uk-width-expand">
+                        <h2 class="uk-h5 uk-text-bold">برندهای ویژه</h2>
+                    </div>
+                </div>
+                <div id="brands" class="uk-box-shadow-small">
+                    <div class="swiper-container">
+                        <div class="swiper-wrapper uk-flex uk-flex-middle">
+                            @foreach (var item in Model.Brands)
+                            {
+                                <a class="swiper-slide brand-slide uk-display-block uk-position-relative" title="@item.Title" href="#">
+                                    <div class="uk-text-center">
+                                        <img class="swiper-lazy home-brand-pic" data-src="/img/brand/@item.Picture" alt="@item.Title" />
+                                        <div class="swiper-lazy-preloader"></div>
+                                    </div>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (Model.UsersFeedbacks.Count >= 3)
+    {
+        <div>
+            <div id="feedback" class="uk-container uk-container-large">
+                <div class="head">
+                    <div class="icon"></div>
+                    <h2 class="uk-text-bold uk-h3">دیدگاه کاربران در مورد دکتر فرش</h2>
+                    <p class="uk-text-muted uk-margin-small-top sm">آنچه که کاربران از تجربه خریدشان در مورد ما می گویند</p>
+                </div>
+                <div class="body">
+                    <div class="swiper-container">
+                        <div class="swiper-wrapper">
+                            @foreach (var item in Model.UsersFeedbacks)
+                            {
+                                <div class="swiper-slide uk-position-relative uk-box-shadow-small">
+                                    <div class="uk-text-center uk-position-absolute uk-position-top-center uk-position-medium">
+                                        <div class="icon"></div>
+                                    </div>
+                                    <p class="txt">" @item.Description "</p>
+                                    <div class="bottom">
+                                        <img class="uk-box-shadow-small" data-src="/img/slider/@item.Picture" alt="@item.UserName - @item.UserRole" data-uk-img width="64" />
+                                        <p class="sm">@item.UserName</p>
+                                        <p class="uk-text-muted xs">@item.UserRole</p>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (Model.Posts.Count >= 2)
+    {
+        <div>
+            <div id="blog" class="uk-container uk-container-small">
+                <div class="head">
+                    <div class="icon"></div>
+                    <h2 class="uk-text-bold uk-h3">آخرین مطالب منتشر شده</h2>
+                    <a asp-action="Blog" class="uk-margin-small-top sm">مشاهده مطالب وبلاگ</a>
+                </div>
+                <div class="body uk-grid-small uk-grid-match uk-child-width-1-1 uk-child-width-1-2@s" data-uk-grid>
+                    @foreach (var item in Model.Posts)
+                    {
+                        string encodedTitle = _linkTools.EncodePersianLink(item.Title.Trim());
+                        <div>
+                            <a asp-action="BlogDetail" asp-route-id="@item.Id" asp-route-title="@encodedTitle" class="item uk-box-shadow-small uk-box-shadow-hover-medium uk-background-center-center" data-uk-parallax="bgy: -100; sepia: 20;" style="background-image: url(/img/blog/@item.Image)">
+                                <div class="date uk-border-rounded sm">@(new PersianDateTime(item.Date).ToString("d MMMM yyyy"))</div>
+                                <h5 class="uk-tex-bold">@item.Title</h5>
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+</div>

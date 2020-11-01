@@ -1,0 +1,120 @@
+﻿@model RegisterVM
+@using reCAPTCHA.AspNetCore
+@using reCAPTCHA.AspNetCore.Versions
+@using Microsoft.Extensions.Options
+@inject IOptions<RecaptchaSettings> RecaptchaSettings
+
+@{
+    ViewData["Title"] = "ثبت نام در سایت";
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+}
+@section Meta{
+    <meta name="robots" content="none" />
+    <title>@ViewData["Title"]</title>
+}
+@section Scripts{
+    <script>
+        $('#register-form .hb-button').on('click', function (e) {
+            e.preventDefault();
+            if ($('#Rules').is(':checked')) {
+                var mobile = $('#Username').val();
+                if (mobile != '') {
+                    var isValid = $(this).valid();
+                    if (isValid == true) {
+                        $('#confirm-modal #mobile').text(mobile);
+                        UIkit.modal('#confirm-modal').show();
+                    }
+                } else {
+                    UIkit.notification({ message: 'لطفا شماره موبایل خود را وارد کنید.', status: 'danger', pos: 'bottom-right', timeout: 5000 });
+                    $('#Username').focus();
+                }
+            } else {
+                UIkit.notification({ message: 'لطفا پس از مطالعه قوانین و مقررات، آن را تایید نمائید', status: 'danger', pos: 'bottom-right', timeout: 5000 });
+                $('#Rules').focus();
+            }
+        });
+        function submitFunc() {
+            var form = $('#register-form');
+            var isValid = form.valid();
+            if (isValid == true) {
+                preloader();
+                form.submit();
+            } else {
+                UIkit.modal('#confirm-modal').hide();
+            }
+        }
+    </script>
+}
+
+<form id="register-form" method="post" autocomplete="off" class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+    <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+    <div class="uk-width-1-2@m">
+        <span class="label">
+            <span class="uk-text-top" data-uk-icon="icon: user; ratio: 0.9"></span>
+            <label class="uk-form-label main-color uk-text-bold" asp-for="Firstname"></label>
+        </span>
+        <input asp-for="Firstname" class="uk-border-rounded hb-input" />
+        <span asp-validation-for="Firstname" class="uk-text-danger xs"></span>
+    </div>
+    <div class="uk-width-1-2@m">
+        <span class="label">
+            <span class="uk-text-top" data-uk-icon="icon: user; ratio: 0.9"></span>
+            <label class="uk-form-label main-color uk-text-bold" asp-for="Lastname"></label>
+        </span>
+        <input asp-for="Lastname" class="uk-border-rounded hb-input" />
+        <span asp-validation-for="Lastname" class="uk-text-danger xs"></span>
+    </div>
+    <div>
+        <span class="label">
+            <span class="uk-text-top" data-uk-icon="icon: phone; ratio: 0.9"></span>
+            <label class="uk-form-label main-color uk-text-bold" asp-for="Username"></label>
+        </span>
+        <input asp-for="Username" maxlength="11" dir="ltr" class="uk-border-rounded hb-input" />
+        <span asp-validation-for="Username" class="uk-text-danger xs"></span>
+    </div>
+    <div>
+        <span class="label">
+            <span class="uk-text-top" data-uk-icon="icon: lock; ratio: 0.9"></span>
+            <label class="uk-form-label main-color uk-text-bold" asp-for="Password"></label>
+        </span>
+        <input asp-for="Password" dir="ltr" class="uk-border-rounded hb-input" />
+        <span asp-validation-for="Password" class="uk-text-danger xs"></span>
+    </div>
+    <div>
+        <span class="label">
+            <span class="uk-text-top" data-uk-icon="icon: lock; ratio: 0.9"></span>
+            <label class="uk-form-label main-color uk-text-bold" asp-for="ConfirmPassword"></label>
+        </span>
+        <input asp-for="ConfirmPassword" dir="ltr" class="uk-border-rounded hb-input" />
+        <span asp-validation-for="ConfirmPassword" class="uk-text-danger xs"></span>
+    </div>
+    <div>
+        <label asp-for="Gender" class="uk-form-label main-color uk-text-bold"></label>
+        <div class="uk-margin-top-small uk-grid-small uk-child-width-auto uk-grid">
+            <label><input class="uk-radio" type="radio" name="Gender" value="true" checked /> مرد</label>
+            <label><input class="uk-radio" type="radio" name="Gender" value="false" /> زن</label>
+        </div>
+        <span asp-validation-for="Gender" class="uk-text-danger"></span>
+    </div>
+    <div>
+        <label class="uk-form-label">
+            <input class="uk-checkbox uk-border-rounded" type="checkbox" asp-for="Rules" value="true" />
+            &ensp;<span>تمام قوانین و مقررات <a class="uk-button uk-button-text" href="#">دکـاموند</a> را می پذیرم.</span>
+        </label>
+    </div>
+    <div>
+        <button class="uk-button uk-button-primary hb-button uk-width-1-1">@ViewData["Title"]</button>
+    </div>
+    @(Html.Recaptcha<RecaptchaV3HiddenInput>(RecaptchaSettings?.Value, new RecaptchaV3HiddenInput { Language = "fa", Settings = RecaptchaSettings?.Value }))
+</form>
+
+<div id="confirm-modal" class="uk-flex-top" uk-modal>
+    <div class="uk-modal-dialog uk-modal-body uk-text-center uk-margin-auto-vertical border-rounded">
+        <h4>در مرحله بعدی ثبت نام یک پیامک حاوی کد تایید برای <span id="mobile" class="uk-text-bold"></span> ارسال می شود.</h4>
+        <p class="uk-text-danger uk-text-bold">آیا از صحت شماره تلفن همراه وارد شده خود اطمینان دارید؟</p>
+        <div class="uk-modal-footer uk-text-center">
+            <button class="uk-button uk-button-primary border-rounded" onclick="submitFunc()" type="button">بلی</button>
+            <button class="uk-button uk-button-danger border-rounded uk-modal-close" type="button">خیر</button>
+        </div>
+    </div>
+</div>

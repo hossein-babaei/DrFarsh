@@ -1,0 +1,36 @@
+﻿@model Order
+@inject Helpers.ILinkTools _linkTools
+@if (Model != null)
+{
+    <div>
+        <div class="box-fixed">
+            <div class="header">سبد خرید</div>
+            <div class="body uk-padding-remove">
+                <div style="overflow-y:auto">
+                    <div class="uk-grid-collapse uk-child-width-1-1" uk-grid>
+                        @foreach (var item in Model.OrderDetails)
+                        {
+                            string titleLink = _linkTools.EncodePersianLink(item.Product.Title);
+                            <div>
+                                <div class="basket-item">
+                                    <div class="uk-grid-small uk-flex-middle" uk-grid>
+                                        <div class="uk-width-1-5 uk-text-center">
+                                            <img class="uk-border-rounded" src="/img/product/@item.ProductId/sm-@item.Product.Picture" alt="@item.Product.Title" />
+                                        </div>
+                                        <div class="uk-width-4-5">
+                                            <a asp-action="Product" asp-controller="Home" asp-route-id="@item.ProductId" asp-route-title="@titleLink" class="uk-margin-small-bottom uk-display-block sm" target="_blank">@item.Product.Title <span class="xs uk-text-muted">(@item.Product.Subtitle)</span></a>
+                                            <div class="uk-text-primary sm"><span>@item.Price.ToString("N0")</span> تومان <span class="uk-text-success sm uk-margin-right">تعداد: @item.Quantity</span></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="footer uk-text-center">
+                    <a asp-action="Cart" asp-controller="Home" class="uk-button uk-button-text"><i class="uk-margin-small-left" uk-icon="icon:file-edit"></i> مشاهده و ویرایش سبد خرید</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}

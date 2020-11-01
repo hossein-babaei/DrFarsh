@@ -1,0 +1,90 @@
+﻿@model Order
+@inject Helpers.ILinkTools _linkTools
+
+@{
+    List<OrderDetail> cartItems = new List<OrderDetail>();
+    if (Model != null)
+    {
+        cartItems = Model.OrderDetails.ToList();
+    }
+}
+
+<div class="cart-drop-head">
+    <div class="product-slider-head uk-grid-small" data-uk-grid>
+        <div class="uk-width-expand">
+            <h2 class="uk-h5 uk-text-bold">سبد خرید (@cartItems.Sum(a => a.Quantity))</h2>
+        </div>
+        <a class="uk-width-auto main-color" asp-action="Cart" asp-controller="Home">
+            <span class="uk-text-bold view-all">مشاهده</span>
+            <span data-uk-icon="icon: chevron-right; ratio: 1"></span>
+        </a>
+    </div>
+</div>
+<div class="cart-drop-body">
+    @if (Model == null)
+    {
+        <div class="uk-grid-medium uk-child-width-1-1 uk-flex-center uk-flex-middle uk-text-center" data-uk-grid>
+            <div class="uk-width-1-2">
+                <span class="uk-display-inline-block main-color"><img src="/img/empty-cart.svg" alt="سبد خرید خالی" data-uk-svg="stroke-animation: true" /></span>
+            </div>
+            <div>
+                <h5 class="no-margin main-color uk-text-bold">سبد خرید شما خالی است!</h5>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="uk-grid-small uk-child-width-1-1 uk-grid-divider" data-uk-grid>
+            @foreach (var item in cartItems)
+            {
+                var product = item.Product;
+                var variant = product.ProductVariants.Single(a => a.Id.Equals(item.VariantId));
+                string encTitle = _linkTools.EncodePersianLink(product.Title);
+
+                <div>
+                    <div class="uk-grid-small uk-flex-middle" data-uk-grid>
+                        <div class="uk-width-auto">
+                            <a asp-action="Product" asp-route-id="@product.Id" asp-route-title="@encTitle" target="_blank">
+                                <img class="cart-product-img" data-src="/img/product/@item.ProductId/sm-@product.Picture" width="60" alt="@product.Title" data-uk-img />
+                            </a>
+                        </div>
+                        <div class="uk-width-expand">
+                            <h2 class="uk-h6 uk-text-bold">@product.Title</h2>
+                            <div>
+                                <div>
+                                    <span data-uk-icon="icon: info; ratio: 0.7"></span>
+                                    <span class="uk-margin-small-right xxs">موجود در انبار</span>
+                                </div>
+                                <div>
+                                    <span data-uk-icon="icon: expand; ratio: 0.7"></span>
+                                    <span class="uk-margin-small-right xxs">@item.Size&ensp;|&ensp;<strong>@item.Quantity عدد</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="uk-width-auto">
+                            <span class="remove pointer uk-margin-small-right" data-id="@item.Id" data-uk-icon="icon: trash; ratio: 0.9"></span>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+@if (Model != null)
+{
+    var totalPrice = cartItems.Sum(a => a.Price * a.Quantity);
+    var discount = totalPrice * (cartItems.Sum(a => a.Price * a.Quantity * a.Discount) / totalPrice) / 100;
+
+    <div class="cart-drop-foot">
+        <div class="uk-grid-small uk-flex-middle" data-uk-grid>
+            <div class="uk-width-expand">
+                <p class="xs">مبلغ قابل پرداخت:</p>
+                <span class="main-color xs">@((totalPrice - discount + Model.PostPrice.Value).ToString("N0")) <span class="xxs">تومان</span></span>
+            </div>
+            <div class="uk-width-auto">
+                <a class="uk-button uk-button-primary uk-button-small rad-ten" asp-action="Cart" asp-controller="Home">ثبت سفارش</a>
+            </div>
+        </div>
+    </div>
+}
+<input type="hidden" id="cart-quantity-hidden" value="@cartItems.Sum(a => a.Quantity)" />

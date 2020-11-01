@@ -1,0 +1,293 @@
+﻿@model Order
+@inject Helpers.ILinkTools _linkTools
+
+@{
+    ViewData["Panel"] = true;
+    ViewData["Cart"] = true;
+    List<OrderDetail> cartItems = new List<OrderDetail>();
+    if (Model != null)
+    {
+        cartItems = Model.OrderDetails.ToList();
+    }
+}
+@section Meta{
+    <meta name="robots" content="none" />
+    <title>سبد خرید دکتر فرش</title>
+}
+@section Scripts{
+    <script src="~/lib/uikit/js/components/notification.min.js"></script>
+    <script>
+        @if (Model != null) {
+            <text>var orderId = '@Model.Id';</text>
+        }
+        function changeQuantity(id, type, stock, quantity) {
+            if (quantity == 1 && type == 'minus') {
+                return false;
+            }
+            if (quantity == stock && type == 'plus') {
+                return false;
+            }
+            $.ajax({
+                type: 'POST',
+                url: '/home/change-cart-item-quantity',
+                data: { 'id': id, 'type': type },
+                dataType: 'html',
+                beforeSend: function () {
+                    $('#preloader').fadeIn();
+                },
+                success: function (r) {
+                    $('#append').html(r);
+                    $('.remove-btn').on('click', function () {
+                        removeItem(this);
+                    });
+                    $('#basket-quantity').text($('#cart-quantity-hidden2').val());
+                },
+                error: function (e) {
+                    UIkit.notification({ message: e.responseText, status: 'danger', pos: 'bottom-center', timeout: 15000 });
+                },
+                complete: function () {
+                    $('#preloader').fadeOut();
+                }
+            });
+        }
+        $('.remove-btn').on('click', function () {
+            removeItem(this);
+        });
+        function removeItem(t) {
+            $.ajax({
+                type: 'POST',
+                url: '/home/remove-cart-item',
+                data: { 'id': $(t).data('id') },
+                dataType: 'html',
+                beforeSend: function () {
+                    $('#preloader').fadeIn();
+                },
+                success: function (r) {
+                    $('#append').html(r);
+                    $('#basket-quantity').text($('#cart-quantity-hidden2').val());
+                },
+                error: function (e) {
+                    UIkit.notification({ message: e.responseText, status: 'danger', pos: 'bottom-center', timeout: 15000 });
+                },
+                complete: function () {
+                    $('#preloader').fadeOut();
+                }
+            });
+        }
+    </script>
+}
+<div class="uk-container uk-container-large">
+    <div class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+        <div>
+            <div class="spa-head">
+                <h1 class="uk-h4 uk-text-bold">سبد خرید</h1>
+            </div>
+        </div>
+        <div id="append">
+            @if (Model == null || cartItems.Count == 0)
+            {
+                <div class="bg-w rad-ten uk-box-shadow-small uk-padding">
+                    <div class="uk-grid-medium uk-child-width-1-1 uk-flex-center uk-flex-middle uk-text-center" data-uk-grid data-uk-height-viewport="offset-top: true; offset-bottom: 13">
+                        <div class="uk-animation-toggle">
+                            <span id="box-icon">
+                                <span class="uk-display-inline-block"><img class="uk-animation-stroke" src="/img/empty-cart.svg" alt="سبد خرید خالی" data-uk-svg="stroke-animation: true" /></span>
+                            </span>
+                        </div>
+                        <div>
+                            <h3 class="no-margin main-color uk-text-bold">سبد خرید شما خالی است!</h3>
+                        </div>
+                        <div>
+                            <a asp-action="Index" asp-controller="Home" class="uk-button uk-button-primary rad-ten xl">بازگشت به فروشگاه</a>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                var totalPrice = cartItems.Sum(a => a.Price * a.Quantity);
+                var discount = totalPrice * (cartItems.Sum(a => a.Price * a.Quantity * a.Discount) / totalPrice) / 100;
+                var promoCode = new PromotionCode();
+                if (Model.PromotionCodeId.HasValue)
+                {
+                    promoCode = Model.PromotionCode;
+                }
+
+                <div class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+                    <div class="uk-width-3-4@m">
+                        <div class="bg-w rad-ten uk-box-shadow-small uk-padding-small">
+                            <div class="uk-grid-small uk-child-width-1-1 uk-grid-divider" data-uk-grid>
+                                @foreach (var item in cartItems.OrderBy(a => a.Id))
+                                {
+                                    var product = item.Product;
+                                    var variant = product.ProductVariants.Single(a => a.Id.Equals(item.VariantId));
+                                    string encTitle = _linkTools.EncodePersianLink(product.Title);
+
+                                    <div>
+                                        <div class="uk-grid-small" data-uk-grid>
+                                            <div class="uk-width-auto">
+                                                <a asp-action="Product" asp-route-id="@product.Id" asp-route-title="@encTitle" target="_blank">
+                                                    <img class="cart-product-img" data-src="/img/product/@item.ProductId/md-@product.Picture" width="155" alt="@product.Title" data-uk-img />
+                                                </a>
+                                            </div>
+                                            <div class="uk-width-expand">
+                                                <h2 class="uk-h5 uk-text-bold">@product.Title</h2>
+                                                <div>
+                                                    <div>
+                                                        <span data-uk-icon="icon: expand; ratio: 0.8"></span>
+                                                        <span class="uk-margin-small-right xs">@item.Size</span>
+                                                    </div>
+                                                    <div>
+                                                        <span data-uk-icon="icon: info; ratio: 0.8"></span>
+                                                        <span class="uk-margin-small-right xs">موجود در انبار</span>
+                                                    </div>
+                                                </div>
+                                                <div class="uk-margin-top">
+                                                    <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
+                                                        <div class="uk-width-expand@s">
+                                                            <div class="cart-item-quantity rad-ten main-color">
+                                                                @if (item.Quantity == variant.Stock)
+                                                                {
+                                                                    <span class="btn disabled" role="button" data-uk-icon="icon: plus; ratio: 0.8"></span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span onclick="changeQuantity('@item.Id', 'plus', @variant.Stock, @item.Quantity)" class="btn" role="button" data-uk-icon="icon: plus; ratio: 0.8"></span>
+                                                                }
+                                                                <span class="quantity">@item.Quantity</span>
+                                                                @if (item.Quantity <= 1)
+                                                                {
+                                                                    <span class="btn disabled" role="button" data-uk-icon="icon: minus; ratio: 0.8"></span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span onclick="changeQuantity('@item.Id', 'minus', @variant.Stock, @item.Quantity)" class="btn @if (item.Quantity <= 1) { <text>disabled</text> }" role="button" data-uk-icon="icon: minus; ratio: 0.8"></span>
+                                                                }
+                                                            </div>
+                                                            <span class="remove-btn pointer uk-margin-small-right" data-id="@item.Id" data-uk-icon="icon: trash"></span>
+                                                        </div>
+                                                        <div class="uk-width-auto@s">
+                                                            @if (item.Discount > 0)
+                                                            {
+                                                                <div class="xs uk-text-muted uk-text-light">تخفیف @((item.Price * item.Quantity * item.Discount / 100).ToString("N0")) تومان</div>
+                                                            }
+                                                            <div class="main-color">@(((item.Price * item.Quantity) - (item.Price * item.Quantity * item.Discount / 100)).ToString("N0")) تومان</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <div class="uk-width-1-4@m">
+                        <div class="bg-w rad-ten uk-box-shadow-small uk-padding-small">
+                            <div class="uk-grid-small uk-grid-divider uk-child-width-1-1" data-uk-grid>
+                                <div>
+                                    <ul class="hb-list xs">
+                                        <li class="uk-grid-small uk-child-width-1-2" data-uk-grid>
+                                            <div>
+                                                <span>قیمت کالا ها (@cartItems.Sum(a => a.Quantity))</span>
+                                            </div>
+                                            <div>
+                                                <div class="uk-text-left uk-text-muted">@totalPrice.ToString("N0") <span class="xxs">تومان</span></div>
+                                            </div>
+                                        </li>
+                                        <li class="uk-grid-small uk-child-width-1-2" data-uk-grid>
+                                            <div>
+                                                <span>تخفیف کالا ها</span>
+                                            </div>
+                                            <div>
+                                                <div class="uk-text-left main-color">@discount.ToString("N0") <span class="xxs">تومان</span> ~ @((discount * 100 / totalPrice).ToString("0.00"))%</div>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <ul class="hb-list xs">
+                                        <li class="uk-grid-small uk-child-width-1-2" data-uk-grid>
+                                            <div>
+                                                <span class="sm uk-text-bold">جمع</span>
+                                            </div>
+                                            <div>
+                                                <div class="uk-text-left uk-text-muted">@((totalPrice - discount).ToString("N0")) <span class="xxs">تومان</span></div>
+                                            </div>
+                                        </li>
+                                        <li class="uk-grid-small uk-child-width-1-2" data-uk-grid>
+                                            <div>
+                                                <span>هزینه ارسال</span>
+                                            </div>
+                                            <div>
+                                                <div class="uk-text-left uk-text-muted">
+                                                    @if (Model.PostPrice.Value == 0)
+                                                    {
+                                                        <span>رایگان</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span>@Model.PostPrice.Value.ToString("N0") <span class="xxs">تومان</span></span>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </li>
+                                        @if (Model.PromotionCodeId.HasValue)
+                                        {
+                                            <li class="uk-grid-small uk-child-width-1-2" data-uk-grid>
+                                                <div>
+                                                    <span class="sm uk-text-bold">کد تخفیف</span>
+                                                </div>
+                                                <div>
+                                                    @if (promoCode.Type.Equals((byte)PromoCodeType.Amount))
+                                                    {
+                                                        <div class="uk-text-left uk-text-muted">@promoCode.Amount.ToString("N0") <span class="xxs">تومان</span></div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="uk-text-left uk-text-muted">@promoCode.Amount <span class="xxs">درصد</span></div>
+                                                    }
+                                                </div>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                                <div>
+                                    <div class="uk-grid-small uk-child-width-1-2" data-uk-grid>
+                                        <div>
+                                            <span class="sm uk-text-bold">مبلغ قابل پرداخت</span>
+                                        </div>
+                                        <div>
+                                            @if (Model.PromotionCodeId.HasValue)
+                                            {
+                                                if (promoCode.Type.Equals((byte)PromoCodeType.Amount))
+                                                {
+                                                    <div class="uk-text-left">@(((totalPrice + Model.PostPrice.Value) - (discount + promoCode.Amount)).ToString("N0")) <span class="xxs">تومان</span></div>
+                                                }
+                                                else
+                                                {
+                                                    var x = totalPrice + Model.PostPrice.Value - discount;
+                                                    var xt = x * promoCode.Amount / 100;
+                                                    <div class="uk-text-left">@((x - xt).ToString("N0")) <span class="xxs">تومان</span></div>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <div class="uk-text-left">@((totalPrice - discount + Model.PostPrice.Value).ToString("N0")) <span class="xxs">تومان</span></div>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="uk-margin-medium-top uk-text-center">
+                                        <a asp-action="Checkout" class="uk-button uk-button-primary rad-ten">ادامه فرایند خرید</a>
+                                    </div>
+                                    <div class="uk-margin-small-top uk-text-center">
+                                        <a asp-action="Index" class="uk-button uk-button-text uk-button-small">بازگشت به فروشگاه</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,54 @@
+﻿<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    @RenderSection("Meta", required: true)
+    <environment include="Development">
+        <link href="~/lib/uikit/css/uikit-rtl.css" rel="stylesheet" />
+        <link href="~/css/auth.css" rel="stylesheet" asp-append-version="true" />
+        <script src="~/lib/uikit/js/uikit-core.min.js"></script>
+    </environment>
+    <environment exclude="Development">
+        <link href="~/lib/uikit/css/uikit-rtl.min.css" rel="stylesheet" />
+        <link href="~/css/auth.min.css" rel="stylesheet" asp-append-version="true" />
+        <script src="~/lib/uikit/js/uikit-core.min.js"></script>
+    </environment>
+    @RenderSection("Links", required: false)
+</head>
+<body>
+
+    <div class="uk-container uk-container-xsmall">
+        <div class="uk-flex uk-flex-middle uk-flex-center fill-vertical">
+            <div class="box uk-box-shadow-medium">
+                <a class="uk-text-center main-color uk-margin-medium-top uk-margin-medium-bottom uk-display-block logo-container" asp-action="Index" asp-controller="Home">
+                    <img src="~/img/logo.png" alt="لوگو دکتر فرش" />
+                </a>
+                <h5 class="text900 pg-title">@ViewData["Title"]</h5>
+                <div class="body">
+                    @RenderBody()
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/uikit/js/uikit-icons.min.js"></script>
+    <script src="~/lib/uikit/js/components/notification.min.js"></script>
+    <script src="~/lib/jquery/jquery.min.js"></script>
+    <script defer src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script defer src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+    <script>
+        function preloader() {
+            $('#preloader').fadeToggle();
+        }
+    </script>
+    @RenderSection("Scripts", required: false)
+    @if (TempData["msg"] != null)
+    {
+        string msg = (string)TempData["msg"];
+        string[] m = msg.Split('|');
+        <script>UIkit.notification({ message: '@m[0]', status: '@m[1]', pos: 'bottom-center', timeout: 15000 });</script>
+    }
+    <partial name="_Preloader" />
+</body>
+</html>

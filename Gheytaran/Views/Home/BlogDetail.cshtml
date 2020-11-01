@@ -1,0 +1,89 @@
+﻿@model Blog
+@inject Helpers.ILinkTools _linkTools
+
+@{
+    ViewData["Panel"] = false;
+    var date = new PersianDateTime(Model.Date);
+    string shortUrl = ViewData["ShortLink"].ToString();
+    var tags = Model.BlogTags.OrderByDescending(a => a.Id);
+    string encodedTitle = _linkTools.EncodePersianLink(Model.Title.ToLower());
+}
+@section Meta{
+    <meta name="robots" content="index, follow" />
+    <meta name="description" content="@Model.MetaDesc" />
+    <title>@Model.Title</title>
+    <link rel="canonical" href="@ViewData["Domain"].ToString()/blog/@Model.Id/@encodedTitle" />
+}
+@section Links{ 
+    <link href="~/fontawesome/css/all.min.css" rel="stylesheet" />
+}
+<div class="uk-container uk-container-small">
+    <div class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+
+        <div>
+            <ul class="uk-breadcrumb">
+                <li><a asp-action="Index" asp-controller="Home">صفحه اصلی</a></li>
+                <li><a asp-action="Blog" asp-controller="Home">بلاگ</a></li>
+                <li><span>مشاهده جزئیات</span></li>
+            </ul>
+        </div>
+
+        <div>
+            <div class="uk-card uk-card-default rad-ten uk-overflow-hidden">
+                <div class="uk-card-media-top uk-cover-container">
+                    <canvas width="900" height="470"></canvas>
+                    <img data-src="/img/blog-img.jpg" alt="" data-uk-img data-uk-cover>
+                </div>
+                <div class="uk-card-body">
+                    <h1 class="uk-card-title uk-text-bold">@Model.Title</h1>
+                    <div>
+                        <div class="uk-grid-small blog-list-card uk-child-width-auto uk-text-light" data-uk-grid>
+                            <div>
+                                <span class="uk-margin-small-left main-color" data-uk-icon="icon: user; ratio: 0.8"></span>
+                                <span class="sm">@Model.ApplicationUser.Firstname @Model.ApplicationUser.Lastname</span>
+                            </div>
+                            <div>
+                                <span class="uk-margin-small-left main-color" data-uk-icon="icon: calendar; ratio: 0.8"></span>
+                                <span class="sm" dir="ltr">@(new PersianDateTime(Model.Date).ToShortDateString())</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sm uk-text-light uk-margin-medium-top uk-text-justify">@Html.Raw(Model.Text)</div>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="bg-w rad-ten uk-box-shadow-small uk-padding-small">
+                <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
+                    <div class="uk-width-expand@m">
+                        <span class="main-color uk-margin-small-left" data-uk-icon="icon: tag"></span>
+                        <span class="uk-text-bold">برچسب ها: </span>
+                        @foreach (var item in tags)
+                        {
+                            var tag = item.Tag;
+                            var title = _linkTools.EncodePersianLink(tag.Name.Trim());
+
+                            if (item.Equals(tags.Last()))
+                            {
+                                <a class="sm main-color" asp-action="BlogTags" asp-controller="Home" asp-route-id="@tag.UniqueName" asp-route-title="@title" target="_blank">@tag.Name</a>
+                            }
+                            else
+                            {
+                                <a class="sm main-color" asp-action="BlogTags" asp-controller="Home" asp-route-id="@tag.UniqueName" asp-route-title="@title" target="_blank">@tag.Name، </a>
+                            }
+                        }
+                    </div>
+                    <div class="uk-width-auto@m">
+                        <div class="uk-grid-small uk-child-width-auto blog-social-container" data-uk-grid>
+                            <div><a href="https://wa.me?text=@shortUrl" target="blank" rel="noopener noreferrer"><i class="fab fa-whatsapp"></i></a></div>
+                            <div><a href="https://twitter.com/intent/tweet?url=@shortUrl" target="blank" rel="noopener noreferrer"><i class="fab fa-twitter"></i></a></div>
+                            <div><a href="mailto:info@example.com?&subject=&body=@shortUrl" target="blank"><i class="fas fa-envelope"></i></a></div>
+                            <div><a href="https://www.linkedin.com/shareArticle?url=@shortUrl&mini=true&source=@System.Net.WebUtility.UrlEncode(@ViewData["Domain"].ToString())" target="blank"><i class="fab fa-linkedin"></i></a></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

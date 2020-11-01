@@ -1,0 +1,405 @@
+﻿@model Product
+@using Helpers
+@inject ILinkTools _linkTools
+
+@{
+    ViewData["Panel"] = true;
+    Calculator calculator = new Calculator();
+    string titleLink = _linkTools.EncodePersianLink(Model.Title);
+    string domain = ViewData["Domain"].ToString();
+    int counter = 1;
+    var brand = Model.Brand;
+    var variants = Model.ProductVariants.OrderBy(a => a.Sort);
+    var firstVar = variants.First();
+    var gallery = Model.ProductGalleries.OrderByDescending(a => a.Id);
+    int galleryCount = gallery.Count();
+    var parents = (List<Category>)ViewData["parents"];
+    var lastNode = parents.Single(a => a.IsLastNode);
+}
+@section Meta{
+    <title>@($"قیمت، مشخصات و خرید {Model.Title} {Model.Subtitle}")</title>
+    <meta name="description" content="@Model.MetaDesc" />
+    <link rel="canonical" href="@domain/product/@Model.Id/@titleLink" />
+    @if (Model.IndexMeta)
+    {
+        <meta name="robots" content="index,follow" />
+    }
+    else
+    {
+        <meta name="robots" content="none" />
+    }
+}
+@section Links{
+    <link href="~/lib/swiper/css/swiper.min.css" rel="stylesheet" />
+    <link href="~/lib/rap-star/rap-star.min.css" rel="stylesheet" asp-append-version="true" />
+}
+@section Scripts{
+    <script src="~/lib/elevate-zoom/jquery.elevatezoom.min.js"></script>
+    <script src="~/lib/uikit/js/components/lightbox.min.js"></script>
+    <script defer src="~/js/format-money.min.js"></script>
+    <script src="~/lib/rap-star/rap-star.min.js"></script>
+    <environment include="Development">
+        <script src="~/lib/swiper/js/swiper.js"></script>
+        <script src="~/js/product.js" asp-append-version="true"></script>
+    </environment>
+    <environment exclude="Development">
+        <script src="~/lib/swiper/js/swiper.min.js"></script>
+        <script src="~/js/product.min.js" asp-append-version="true"></script>
+    </environment>
+}
+<div class="uk-width-1-1 cart-btn-sm uk-box-shadow-medium uk-hidden@m @if (firstVar.Stock == 0) { <text>uk-hidden</text> }">
+    <button class="uk-button uk-button-primary rad-ten uk-width-1-1" data-id="@firstVar.Id" onclick="addToCart(this)">افزودن به سبد خرید</button>
+</div>
+<div class="uk-container uk-container-large">
+    <div class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+
+        <div>
+            <ul class="uk-breadcrumb">
+                <li><a asp-action="Index" asp-controller="Home">صفحه اصلی</a></li>
+                @foreach (var item in parents)
+                {
+                    if (item.IsLastNode)
+                    {
+                        <li><a asp-action="Catalog" asp-route-route="@item.Route">@item.Name</a></li>
+                    }
+                    else
+                    {
+                        <li><a asp-action="Category" asp-route-route="@item.Route">@item.Name</a></li>
+                    }
+                }
+                <li><span class="yekan-en">@Model.Title</span></li>
+            </ul>
+        </div>
+
+        <div>
+            <div id="prd" class="uk-grid-medium uk-grid-match uk-child-width-1-1" data-uk-grid>
+                <div class="uk-width-expand@m">
+                    <div id="prd-detail" class="uk-box-shadow-small bg-w rad-ten uk-padding">
+                        <div class="uk-grid-small uk-grid-match uk-grid-divider uk-child-width-1-1" data-uk-grid>
+
+                            <div id="product-gallery" class="uk-width-2-5@m">
+                                <div class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
+                                    <div class="uk-flex uk-flex-middle uk-flex-center">
+                                        <div class="uk-text-center">
+                                            <img id="main-img" data-src="/img/product/@Model.Id/lg-@Model.Picture" data-zoom-image="/img/product/@Model.Id/@Model.Picture" alt="دکتر فرش - @lastNode.Name - @Model.Title @Model.Subtitle" data-uk-img />
+                                        </div>
+                                    </div>
+                                    <div id="img-container">
+                                        <div class="swiper-container">
+                                            <div class="swiper-wrapper" data-uk-lightbox="animation: slide">
+
+                                                <div class="swiper-slide thumbnail active pointer">
+                                                    <a href="/img/product/@Model.Id/@Model.Picture" data-caption="1/@(galleryCount + 1)">
+                                                        <img class="swiper-lazy" src="/img/product/@Model.Id/sm-@Model.Picture" alt="دکتر فرش - @lastNode.Name - @Model.Title @Model.Subtitle - تصویر کوچک" />
+                                                        <div class="swiper-lazy-preloader"></div>
+                                                    </a>
+                                                </div>
+
+                                                @foreach (var item in gallery)
+                                                {
+                                                    <div class="swiper-slide thumbnail pointer">
+                                                        <a href="/img/gallery/@Model.Id/@item.ImageName" data-caption="@(counter + 1)/@(galleryCount + 1)">
+                                                            <img class="swiper-lazy" src="/img/gallery/@Model.Id/sm-@item.ImageName" alt="دکتر فرش - @lastNode.Name - @Model.Title @Model.Subtitle @counter" />
+                                                            <div class="swiper-lazy-preloader"></div>
+                                                        </a>
+                                                    </div>
+                                                }
+
+                                            </div>
+                                        </div>
+
+                                        <div class="swiper-scrollbar"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="uk-width-3-5@m">
+                                <div id="product-detail" class="uk-grid-small uk-grid-divider uk-child-width-1-1" data-uk-grid>
+
+                                    <div>
+                                        <div class="uk-grid-small" data-uk-grid>
+                                            <div class="uk-width-expand">
+                                                <h1 class="title">@Model.Title</h1>
+                                            </div>
+                                            <div class="uk-width-auto">
+                                                <span class="pointer parsmvc-transition" role="button" data-uk-icon="icon: social; ratio: 1.1" onclick="share()"></span>
+                                                @if (User.Identity.IsAuthenticated)
+                                                {
+                                                    @await Component.InvokeAsync("ProductPage", new { where = "Wishlist", productId = Model.Id })
+                                                }
+                                                else
+                                                {
+                                                    <span data-uk-toggle="#warn-modal" class="pointer parsmvc-transition uk-margin-small-right" role="button" data-uk-icon="icon: heart; ratio: 1.1"></span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <input type="hidden" value="@Model.Id" id="product-id" />
+                                        <div class="xs">
+                                            <span class="main-color">برند تولید کننده: </span>
+                                            <span>@brand.Title</span>
+                                        </div>
+                                        <div class="xs uk-margin-top">
+                                            <span class="main-color">انتخاب ابعاد: </span>
+                                            <div class="uk-grid-small uk-child-width-auto uk-margin-small-top" data-uk-grid>
+                                                @foreach (var item in variants)
+                                                {
+                                                    <span>
+                                                        <span class="pointer size-picker @if (item.Equals(variants.First())) { <text>active</text> }"
+                                                              title="@Model.Title با سایز @item.Size.Title" role="button"
+                                                              data-price="@item.Price" data-discount="@item.Discount" data-stock="@item.Stock" data-var-id="@item.Id">
+                                                            @item.Size.Title
+                                                        </span>
+                                                    </span>
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="xs uk-margin-top">
+                                            <span class="main-color">تنوع محصول: </span>
+                                            <div class="uk-grid-small uk-child-width-auto uk-margin-small-top" data-uk-grid>
+                                                <a asp-action="Product" asp-route-id="@Model.Id" asp-route-title="@titleLink">
+                                                    <img data-src="/img/product/@Model.Id/sm-@Model.Picture" alt="@Model.Title" width="64" data-uk-img />
+                                                </a>
+                                                @if (Model.ProductRelatedId.HasValue)
+                                                {
+                                                    foreach (var item in Model.ProductRelated.Products.Where(a => !a.Id.Equals(Model.Id)))
+                                                    {
+                                                        <a asp-action="Product" asp-route-id="@item.Id" asp-route-title="@(_linkTools.EncodePersianLink(item.Title))">
+                                                            <img data-src="/img/product/@item.Id/sm-@item.Picture" alt="@item.Title" width="64" data-uk-img />
+                                                        </a>
+                                                    }
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div id="price-section-sm" class="uk-hidden@m">
+                                        @if (firstVar.Stock == 0)
+                                        {
+                                            <div class="out-of-stock rad-ten">
+                                                <div class="uk-heading-line uk-text-center"><span class="main-color">اتمام موجودی</span></div>
+                                                <p class="xs uk-text-justify">متاسفانه این کالا با ابعاد انتخابی در حال حاضر موجود نیست. می‌توانید <strong>ابعاد را تغییر دهید</strong> یا از طریق لیست پایین صفحه، از محصولات مشابه این کالا دیدن نمایید </p>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            if (firstVar.Discount > 0)
+                                            {
+                                                var discount = calculator.CalcDiscount(firstVar.Price, firstVar.Discount);
+                                                var price = firstVar.Price - discount;
+
+                                                <div class="uk-text-center">
+                                                    <span class="uk-text-muted uk-text-light price line-through">@firstVar.Price.ToString("N0")</span>
+                                                    <span class="off-badge">@firstVar.Discount%</span>
+                                                </div>
+                                                <p class="main-color uk-text-bold uk-text-center uk-margin-small-top xl">
+                                                    <span>@price.ToString("N0") </span>
+                                                    <span>تومان</span>
+                                                </p>
+                                            }
+                                            else
+                                            {
+                                                <p class="main-color uk-text-bold uk-text-center xl">
+                                                    <span>@firstVar.Price.ToString("N0") </span>
+                                                    <span>تومان</span>
+                                                </p>
+                                            }
+                                        }
+                                    </div>
+
+                                    <div>
+                                        <div id="reveal" class="uk-grid-small uk-child-width-1-2 uk-child-width-1-4@m uk-text-center" data-uk-grid>
+                                            <div>
+                                                <img data-src="/img/s1.png" alt="ارسال رایگان" width="45" data-uk-img />
+                                                <h3 class="uk-text-bold uk-h4">ارسال رایگان</h3>
+                                                <h4 class="uk-text-muted uk-h5">ارسال رایگان به سراسر کشور</h4>
+                                            </div>
+                                            <div>
+                                                <img data-src="/img/s2.png" alt="خرید بدون واسطه" width="45" data-uk-img />
+                                                <h3 class="uk-text-bold uk-h4">خرید بدون واسطه</h3>
+                                                <h4 class="uk-text-muted uk-h5">خرید مستقیم و بدون واسطه</h4>
+                                            </div>
+                                            <div>
+                                                <img data-src="/img/s3.png" alt="دو سال گارانتی" width="45" data-uk-img />
+                                                <h3 class="uk-text-bold uk-h4">دو سال گارانتی</h3>
+                                                <h4 class="uk-text-muted uk-h5">دو سال گارانتی محصول</h4>
+                                            </div>
+                                            <div>
+                                                <img data-src="/img/s4.png" alt="ضمانت اصالت کالا" width="45" data-uk-img />
+                                                <h3 class="uk-text-bold uk-h4">ضمانت اصالت کالا</h3>
+                                                <h4 class="uk-text-muted uk-h5">تضمین اصالت و کیفیت کالا</h4>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="uk-width-auto@m uk-visible@m pg-side-left">
+                    <div class="uk-box-shadow-small bg-w rad-ten uk-padding uk-position-relative">
+                        <div class="uk-grid-small uk-grid-divider uk-child-width-1-1" data-uk-grid>
+                            <div>
+                                <div class="uk-grid-medium" data-uk-grid>
+                                    <div class="uk-width-auto">
+                                        <img data-src="/img/brand/@brand.Picture" alt="@brand.Title" width="25" data-uk-img />
+                                    </div>
+                                    <div class="uk-width-expand">
+                                        <span class="sm">@brand.Title</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="uk-grid-medium" data-uk-grid>
+                                    <div class="uk-width-auto">
+                                        <div class="p-icon"></div>
+                                    </div>
+                                    <div class="uk-width-expand">
+                                        <span class="sm">موجود در انبار دکتر فرش</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="uk-grid-medium" data-uk-grid>
+                                    <div class="uk-width-auto">
+                                        <div class="p-icon shipping"></div>
+                                    </div>
+                                    <div class="uk-width-expand">
+                                        <span class="sm">ارسال از سه روز آینده</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="uk-grid-medium" data-uk-grid>
+                                    <div class="uk-width-auto">
+                                        <div class="p-icon gr"></div>
+                                    </div>
+                                    <div class="uk-width-expand">
+                                        <span class="sm">هفت روز ضمانت بازگشت کالا</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="price-section-md" class="uk-position-bottom uk-position-medium">
+                            <div>
+                                @if (firstVar.Stock == 0)
+                                {
+                                    <div class="out-of-stock rad-ten">
+                                        <div class="uk-heading-line uk-text-center"><span class="main-color">اتمام موجودی</span></div>
+                                        <p class="xs uk-text-justify">متاسفانه این کالا با ابعاد انتخابی در حال حاضر موجود نیست. می‌توانید <strong>ابعاد را تغییر دهید</strong> یا از طریق لیست پایین صفحه، از محصولات مشابه این کالا دیدن نمایید </p>
+                                    </div>
+                                }
+                                else
+                                {
+                                    if (firstVar.Discount > 0)
+                                    {
+                                        var discount = calculator.CalcDiscount(firstVar.Price, firstVar.Discount);
+                                        var price = firstVar.Price - discount;
+
+                                        <div class="uk-text-left">
+                                            <span class="uk-text-muted uk-text-light price line-through">@firstVar.Price.ToString("N0")</span>
+                                            <span class="off-badge">@firstVar.Discount%</span>
+                                        </div>
+                                        <p class="main-color uk-text-bold uk-text-left uk-margin-small-top xl">
+                                            <span>@price.ToString("N0") </span>
+                                            <span>تومان</span>
+                                        </p>
+                                    }
+                                    else
+                                    {
+                                        <p class="main-color uk-text-bold uk-text-left xl">
+                                            <span>@firstVar.Price.ToString("N0") </span>
+                                            <span>تومان</span>
+                                        </p>
+                                    }
+                                }
+                            </div>
+                            <button class="uk-button uk-button-primary uk-button-large uk-width-1-1 rad-ten @if (firstVar.Stock == 0) { <text>uk-hidden</text> }" data-id="@firstVar.Id" onclick="addToCart(this)">افزودن به سبد خرید</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-container">
+            <div class="hb-tabs uk-grid-medium uk-child-width-auto" data-uk-sticky="offset:0; animation: uk-animation-slide-top; bottom: #tab-container;cls-active: uk-active uk-box-shadow-small" data-uk-grid>
+                <div>
+                    <div class="tab rad-ten uk-box-shadow-small hb" data-index="0">نقد و بررسی</div>
+                </div>
+                <div>
+                    <div class="tab rad-ten uk-box-shadow-small" data-index="1">مشخصات</div>
+                </div>
+                <div>
+                    <div class="tab rad-ten uk-box-shadow-small" data-index="2">نظرات کاربران</div>
+                </div>
+            </div>
+
+            <div id="hb-switcher" class="uk-margin-top bg-w rad-ten uk-box-shadow-small">
+                <div data-index="0" class="hb uk-padding">
+                    @Html.Raw(Model.Introduction)
+                </div>
+                <div data-index="1" class="uk-padding">2</div>
+                <div data-index="2" class="uk-padding">3</div>
+            </div>
+        </div>
+
+        @if (Model.ProductTags.Any())
+        {
+            <div>
+                <div id="product-tags" class="bg-w rad-ten uk-box-shadow-small uk-padding">
+                    <div class="uk-grid-medium" data-uk-grid>
+                        @foreach (var item in Model.ProductTags)
+                        {
+                            <div>
+                                <a asp-action="TagPage" asp-route-key="@item.Tag.UniqueName" class="badge uk-border-pill">@item.Tag.Name</a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div>
+            @await Component.InvokeAsync("ProductPage", new { where = "RelatedProductSlider", catId = Model.CategoryId })
+        </div>
+
+        <div>
+            @await Component.InvokeAsync("ProductPage", new { where = "BrandSlider" })
+        </div>
+
+    </div>
+</div>
+<form id="atc-form" asp-action="AddToCart" method="post" autocomplete="off"></form>
+<div id="share-modal" data-uk-modal>
+    <div class="uk-modal-dialog uk-overflow-hidden radius">
+        <button class="uk-modal-close-default" type="button" data-uk-close></button>
+        <div class="uk-modal-header">
+            <h2 class="no-margin uk-h4">اشتراک گذاری @Model.Title</h2>
+        </div>
+        <div class="uk-modal-body">
+            <input class="uk-input uk-form-large uk-border-pill calibri" dir="ltr" readonly />
+        </div>
+        <div class="uk-modal-footer uk-text-center">
+            <button class="uk-button uk-button-primary uk-border-pill" onclick="copy()" type="button">کپی لینک</button>
+            <button class="uk-button uk-button-default uk-border-pill uk-modal-close" type="button">بازگشت</button>
+        </div>
+    </div>
+</div>
+@if (!User.Identity.IsAuthenticated)
+{
+    <div id="warn-modal" class="uk-flex-top" data-uk-modal>
+        <div class="uk-modal-dialog uk-text-center uk-margin-auto-vertical uk-overflow-hidden rad-ten">
+            <div class="uk-modal-body">
+                <h3>برای افزودن این محصول به لیست علاقه مندی ها، باید کاربر فروشگاه باشید.</h3>
+            </div>
+            <div class="uk-modal-footer uk-text-center">
+                <a class="uk-button uk-button-secondary uk-border-pill" asp-action="Register" asp-controller="Profile">ثبت نام</a>
+                <a class="uk-button uk-button-primary uk-border-pill" asp-action="Login" asp-controller="Profile">ورود</a>
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,42 @@
+﻿@model PaymentPortal
+<div class="uk-modal-dialog">
+    <div class="uk-modal-header uk-light">
+        <h2 class="uk-modal-title">ویرایش @Model.Title</h2>
+    </div>
+    <div class="uk-modal-body">
+        <form id="edit-form" asp-action="EditPaymentPortal" enctype="multipart/form-data" method="post">
+            <div asp-validation-summary="ModelOnly" class="uk-text-danger"></div>
+            <input asp-for="Id" type="hidden" />
+            <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+                <div>
+                    <label asp-for="Title" class="uk-form-label"></label>
+                    <input asp-for="Title" class="uk-input uk-border-rounded" />
+                    <span asp-validation-for="Title" class="uk-text-danger"></span>
+                </div>
+                <div class="uk-text-center">
+                    <div class="uk-margin-top uk-border-rounded uk-padding-small" style="background:#fff">
+                        <label class="uk-form-label">تصویر (اندازه مناسب W: 128px * H: 128px)</label>
+                        <div uk-form-custom="target: true">
+                            <a class="uk-form-icon uk-form-icon-flip" href="" uk-icon="icon: image"></a>
+                            <input name="img" accept=".jpg,.png,.webp" type="file" data-val="true" data-val-required="یک تصویر انتخاب کنید." id="img" aria-describedby="img-error" aria-invalid="true">
+                            <input class="uk-input uk-form-width-large uk-form-small" type="text" placeholder="انتخاب کنید ..." disabled>
+                        </div>
+                    </div>
+                    <span class="uk-text-danger field-validation-error" data-valmsg-for="img" data-valmsg-replace="true"></span>
+                </div>
+                <div>
+                    <label asp-for="Status" class="uk-form-label"></label>
+                    <div class="uk-margin-small uk-grid-small uk-child-width-auto uk-grid">
+                        <label><input class="uk-radio" type="radio" name="Status" value="true" @if (Model.Status) { <text> checked</text> } />فعال</label>
+                        <label><input class="uk-radio" type="radio" name="Status" value="false" @if (!Model.Status) { <text> checked</text> } />غیر فعال</label>
+                    </div>
+                    <span asp-validation-for="Status" class="uk-text-danger"></span>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="uk-modal-footer uk-text-center">
+        <button class="uk-button uk-button-primary" type="button" onclick="$('#edit-form').submit()">ثبت اطلاعات</button>
+        <button class="uk-button uk-button-danger uk-modal-close" type="button">بازگشت</button>
+    </div>
+</div>

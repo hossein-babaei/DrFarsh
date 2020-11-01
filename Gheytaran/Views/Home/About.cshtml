@@ -1,0 +1,23 @@
+﻿
+@{
+    ViewData["Panel"] = false;
+    var config = (AboutConfigVM)ViewData["config"];
+}
+@section Meta{
+    <meta name="robots" content="index, follow" />
+    <meta name="description" content="@config.Description" />
+    <title>@config.Title</title>
+    <link rel="canonical" href="@config.Domain/about" />
+}
+<style>
+    .uk-cover-container {
+        margin-top: -40px
+    }
+</style>
+<div class="uk-cover-container">
+    <canvas width="1600" height="467"></canvas>
+    <img src="/img/about-head.jpg" alt="header-pic" data-uk-cover />
+</div>
+<div class="uk-container uk-container-large uk-margin-medium-top">
+    <div class="bg-w rad-ten uk-box-shadow-small uk-padding">@Html.Raw(config.Content)</div>
+</div>
