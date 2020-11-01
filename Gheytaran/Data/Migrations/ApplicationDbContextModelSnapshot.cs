@@ -581,11 +581,19 @@ namespace Gheytaran.Data.Migrations
                         .HasColumnType("nvarchar(20)")
                         .HasMaxLength(20);
 
+                    b.Property<string>("OrderNotificationPhoneNumber")
+                        .HasColumnType("nvarchar(20)")
+                        .HasMaxLength(20);
+
                     b.Property<int>("OrderNumber")
                         .HasColumnType("int");
 
                     b.Property<double>("ShippingPrice")
                         .HasColumnType("float");
+
+                    b.Property<string>("ShippingTimeRange")
+                        .HasColumnType("nvarchar(128)")
+                        .HasMaxLength(128);
 
                     b.Property<string>("SmsCenter")
                         .HasColumnType("nvarchar(50)")

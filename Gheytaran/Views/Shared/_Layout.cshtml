@@ -19,32 +19,7 @@
 </head>
 <body>
     <header>
-        <div class="social-label bg-color uk-visible@m">
-            <div class="uk-container uk-container-expand">
-                <div class="uk-grid-small uk-child-width-1-1 uk-child-width-1-2@m" data-uk-grid>
-                    <div class="uk-text-center uk-text-right@m">
-                        <span class="icon phone"></span>
-                        <span dir="ltr" class="sm uk-display-inline-block">021 12345678</span>
-                    </div>
-                    <div class="uk-flex uk-flex-center uk-flex-left@m">
-                        <div class="uk-grid-small uk-child-width-auto" data-uk-grid>
-                            <div>
-                                <a class="icon whatsapp" href="#"></a>
-                            </div>
-                            <div>
-                                <a class="icon twitter" href="#"></a>
-                            </div>
-                            <div>
-                                <a class="icon instagram" href="#"></a>
-                            </div>
-                            <div>
-                                <a class="icon telegram" href="#"></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        @await Component.InvokeAsync("MainLayout", new { where = "social-bar", mobileView = false })
         <div class="header uk-box-shadow-small" @if ((bool)ViewData["Panel"] == false) { <text> data-uk-sticky="show-on-up:true; offset:0; animation: uk-animation-fade" </text> }>
             <div class="uk-container uk-container-expand">
                 <div class="uk-navbar uk-navbar-container">
@@ -118,32 +93,7 @@
             @await Component.InvokeAsync("MainLayout", new { where = "footer" })
         </div>
         <div>
-            <div class="social-label bg-color">
-                <div class="uk-container uk-container-expand">
-                    <div class="uk-grid-small uk-child-width-1-1 uk-child-width-1-2@m" data-uk-grid>
-                        <div class="uk-text-center uk-text-right@m">
-                            <span class="icon phone"></span>
-                            <span dir="ltr" class="sm uk-display-inline-block">021 12345678</span>
-                        </div>
-                        <div class="uk-flex uk-flex-center uk-flex-left@m">
-                            <div class="uk-grid-small uk-child-width-auto" data-uk-grid>
-                                <div>
-                                    <a class="icon whatsapp" href="#"></a>
-                                </div>
-                                <div>
-                                    <a class="icon twitter" href="#"></a>
-                                </div>
-                                <div>
-                                    <a class="icon instagram" href="#"></a>
-                                </div>
-                                <div>
-                                    <a class="icon telegram" href="#"></a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            @await Component.InvokeAsync("MainLayout", new { where = "social-bar", mobileView = true })
         </div>
     </footer>
 

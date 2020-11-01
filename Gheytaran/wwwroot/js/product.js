@@ -132,6 +132,9 @@ new Swiper('#brands .swiper-container', {
     }
 });
 var prdId = $('#product-id').val();
+$(document).on('contextmenu', function (e) {
+    e.preventDefault();
+});
 $(document).ready(function () {
     if (window.innerWidth > 960) {
         //var h = 0;

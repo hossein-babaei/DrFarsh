@@ -5,6 +5,21 @@ using Gheytaran.Data;
 
 namespace Gheytaran.Models
 {
+    public class SocialBarVM
+    {
+        public string Tel { get; set; }
+        public string Whatsapp { get; set; }
+        public string Instagram { get; set; }
+        public string Telegram { get; set; }
+        public string Twitter { get; set; }
+    }
+
+    public class ProductPageConfigVM
+    {
+        public string Domain { get; set; }
+        public string ShippingTimeRange { get; set; }
+    }
+
     public class SearchVM
     {
         public string Title { get; set; }

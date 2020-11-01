@@ -47,6 +47,14 @@ namespace Helpers
                     ["code"] = message
                 });
             }
+            else if (type.Equals("order-admin"))
+            {
+                patternCode = "plbtckfs8x";
+                input_data = JsonConvert.SerializeObject(new Dictionary<string, string>
+                {
+                    ["number"] = message
+                });
+            }
             else if (type.Equals("reset"))
             {
                 patternCode = "fqy7yecw8e";

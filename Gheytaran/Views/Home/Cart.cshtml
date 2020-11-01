@@ -126,7 +126,7 @@
                                         <div class="uk-grid-small" data-uk-grid>
                                             <div class="uk-width-auto">
                                                 <a asp-action="Product" asp-route-id="@product.Id" asp-route-title="@encTitle" target="_blank">
-                                                    <img class="cart-product-img" data-src="/img/product/@item.ProductId/md-@product.Picture" width="155" alt="@product.Title" data-uk-img />
+                                                    <img class="cart-product-img" data-src="https://drfarsh.com/img/product/@item.ProductId/md-@product.Picture" width="155" alt="@product.Title" data-uk-img />
                                                 </a>
                                             </div>
                                             <div class="uk-width-expand">
@@ -144,26 +144,33 @@
                                                 <div class="uk-margin-top">
                                                     <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
                                                         <div class="uk-width-expand@s">
-                                                            <div class="cart-item-quantity rad-ten main-color">
-                                                                @if (item.Quantity == variant.Stock)
-                                                                {
-                                                                    <span class="btn disabled" role="button" data-uk-icon="icon: plus; ratio: 0.8"></span>
-                                                                }
-                                                                else
-                                                                {
-                                                                    <span onclick="changeQuantity('@item.Id', 'plus', @variant.Stock, @item.Quantity)" class="btn" role="button" data-uk-icon="icon: plus; ratio: 0.8"></span>
-                                                                }
-                                                                <span class="quantity">@item.Quantity</span>
-                                                                @if (item.Quantity <= 1)
-                                                                {
-                                                                    <span class="btn disabled" role="button" data-uk-icon="icon: minus; ratio: 0.8"></span>
-                                                                }
-                                                                else
-                                                                {
-                                                                    <span onclick="changeQuantity('@item.Id', 'minus', @variant.Stock, @item.Quantity)" class="btn @if (item.Quantity <= 1) { <text>disabled</text> }" role="button" data-uk-icon="icon: minus; ratio: 0.8"></span>
-                                                                }
+                                                            <div class="uk-grid-small uk-child-width-1-1" data-uk-grid>
+                                                                <div class="uk-width-auto@m">
+                                                                    <div class="cart-item-quantity rad-ten main-color">
+                                                                        @if (item.Quantity == variant.Stock)
+                                                                        {
+                                                                            <span class="btn disabled" role="button" data-uk-icon="icon: plus; ratio: 0.8"></span>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <span onclick="changeQuantity('@item.Id', 'plus', @variant.Stock, @item.Quantity)" class="btn" role="button" data-uk-icon="icon: plus; ratio: 0.8"></span>
+                                                                        }
+                                                                        <span class="quantity">@item.Quantity</span>
+                                                                        @if (item.Quantity <= 1)
+                                                                        {
+                                                                            <span class="btn disabled" role="button" data-uk-icon="icon: minus; ratio: 0.8"></span>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <span onclick="changeQuantity('@item.Id', 'minus', @variant.Stock, @item.Quantity)" class="btn @if (item.Quantity <= 1) { <text>disabled</text> }" role="button" data-uk-icon="icon: minus; ratio: 0.8"></span>
+                                                                        }
+                                                                    </div>
+                                                                    <span class="remove-btn pointer uk-margin-small-right" data-id="@item.Id" data-uk-icon="icon: trash"></span>
+                                                                </div>
+                                                                <div class="uk-width-expand@m">
+                                                                    <a asp-action="Product" asp-route-id="@product.Id" asp-route-title="@encTitle" target="_blank" class="uk-button uk-button-primary uk-button-small rad-ten">مشاهده محصول</a>
+                                                                </div>
                                                             </div>
-                                                            <span class="remove-btn pointer uk-margin-small-right" data-id="@item.Id" data-uk-icon="icon: trash"></span>
                                                         </div>
                                                         <div class="uk-width-auto@s">
                                                             @if (item.Discount > 0)

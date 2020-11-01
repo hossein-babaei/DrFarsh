@@ -3282,11 +3282,17 @@ namespace Gheytaran.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> SubmitChangePrice(int brand, int size, int attr, int attrVal, double changePercent)
+        public async Task<IActionResult> SubmitChangePrice(int brand, int size, int attr, int attrVal, double amount, string type)
         {
-            if (changePercent == 0)
+            if (amount == 0)
             {
-                TempData["msg"] = "درصد تغییر باید بزرگتر یا کوچکتر از صفر باشد. |danger";
+                TempData["msg"] = "میزان تغییر باید بزرگتر یا کوچکتر از صفر باشد. |danger";
+                return RedirectToAction("ChangePrice");
+            }
+
+            if (type.Equals("percent") && (amount > 100 || amount < -100))
+            {
+                TempData["msg"] = "درصد تغییر مناسب نیست. |danger";
                 return RedirectToAction("ChangePrice");
             }
 
@@ -3304,12 +3310,19 @@ namespace Gheytaran.Controllers
 
             foreach (var item in list)
             {
-                var amount = item.Price * changePercent / 100;
-                item.Price = Math.Round(item.Price + amount, MidpointRounding.AwayFromZero);
-                var str = item.Price.ToString();
-                str = str[0..^3];
-                str += "000";
-                item.Price = Convert.ToDouble(str);
+                if (type.Equals("percent"))
+                {
+                    var a = item.Price * amount / 100;
+                    item.Price = Math.Round(item.Price + a, MidpointRounding.AwayFromZero);
+                    var str = item.Price.ToString();
+                    str = str[0..^3];
+                    str += "000";
+                    item.Price = Convert.ToDouble(str);
+                }
+                else
+                {
+                    item.Price += amount;
+                }
             }
 
             db.UpdateRange(list.AsEnumerable());

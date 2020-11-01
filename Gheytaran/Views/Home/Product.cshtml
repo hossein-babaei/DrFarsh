@@ -6,7 +6,7 @@
     ViewData["Panel"] = true;
     Calculator calculator = new Calculator();
     string titleLink = _linkTools.EncodePersianLink(Model.Title);
-    string domain = ViewData["Domain"].ToString();
+    var config = (ProductPageConfigVM)ViewData["Config"];
     int counter = 1;
     var brand = Model.Brand;
     var variants = Model.ProductVariants.OrderBy(a => a.Sort);
@@ -19,7 +19,7 @@
 @section Meta{
     <title>@($"قیمت، مشخصات و خرید {Model.Title} {Model.Subtitle}")</title>
     <meta name="description" content="@Model.MetaDesc" />
-    <link rel="canonical" href="@domain/product/@Model.Id/@titleLink" />
+    <link rel="canonical" href="@config.Domain/product/@Model.Id/@titleLink" />
     @if (Model.IndexMeta)
     {
         <meta name="robots" content="index,follow" />
@@ -67,7 +67,7 @@
                         <li><a asp-action="Category" asp-route-route="@item.Route">@item.Name</a></li>
                     }
                 }
-                <li><span class="yekan-en">@Model.Title</span></li>
+                <li><span>@Model.Title</span></li>
             </ul>
         </div>
 
@@ -81,7 +81,7 @@
                                 <div class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
                                     <div class="uk-flex uk-flex-middle uk-flex-center">
                                         <div class="uk-text-center">
-                                            <img id="main-img" data-src="/img/product/@Model.Id/lg-@Model.Picture" data-zoom-image="/img/product/@Model.Id/@Model.Picture" alt="دکتر فرش - @lastNode.Name - @Model.Title @Model.Subtitle" data-uk-img />
+                                            <img id="main-img" data-src="@config.Domain/img/product/@Model.Id/lg-@Model.Picture" data-zoom-image="@config.Domain/img/product/@Model.Id/@Model.Picture" alt="دکتر فرش - @lastNode.Name - @Model.Title @Model.Subtitle" data-uk-img />
                                         </div>
                                     </div>
                                     <div id="img-container">
@@ -89,8 +89,8 @@
                                             <div class="swiper-wrapper" data-uk-lightbox="animation: slide">
 
                                                 <div class="swiper-slide thumbnail active pointer">
-                                                    <a href="/img/product/@Model.Id/@Model.Picture" data-caption="1/@(galleryCount + 1)">
-                                                        <img class="swiper-lazy" src="/img/product/@Model.Id/sm-@Model.Picture" alt="دکتر فرش - @lastNode.Name - @Model.Title @Model.Subtitle - تصویر کوچک" />
+                                                    <a href="@config.Domain/img/product/@Model.Id/@Model.Picture" data-caption="1/@(galleryCount + 1)">
+                                                        <img class="swiper-lazy" src="@config.Domain/img/product/@Model.Id/sm-@Model.Picture" alt="دکتر فرش - @lastNode.Name - @Model.Title @Model.Subtitle - تصویر کوچک" />
                                                         <div class="swiper-lazy-preloader"></div>
                                                     </a>
                                                 </div>
@@ -98,8 +98,8 @@
                                                 @foreach (var item in gallery)
                                                 {
                                                     <div class="swiper-slide thumbnail pointer">
-                                                        <a href="/img/gallery/@Model.Id/@item.ImageName" data-caption="@(counter + 1)/@(galleryCount + 1)">
-                                                            <img class="swiper-lazy" src="/img/gallery/@Model.Id/sm-@item.ImageName" alt="دکتر فرش - @lastNode.Name - @Model.Title @Model.Subtitle @counter" />
+                                                        <a href="@config.Domain/img/gallery/@Model.Id/@item.ImageName" data-caption="@(counter + 1)/@(galleryCount + 1)">
+                                                            <img class="swiper-lazy" src="@config.Domain/img/gallery/@Model.Id/sm-@item.ImageName" alt="دکتر فرش - @lastNode.Name - @Model.Title @Model.Subtitle @counter" />
                                                             <div class="swiper-lazy-preloader"></div>
                                                         </a>
                                                     </div>
@@ -268,11 +268,11 @@
                                         <div class="p-icon shipping"></div>
                                     </div>
                                     <div class="uk-width-expand">
-                                        <span class="sm">ارسال از سه روز آینده</span>
+                                        <span class="sm">@config.ShippingTimeRange</span>
                                     </div>
                                 </div>
                             </div>
-                            <div>
+                            @*<div>
                                 <div class="uk-grid-medium" data-uk-grid>
                                     <div class="uk-width-auto">
                                         <div class="p-icon gr"></div>
@@ -281,7 +281,7 @@
                                         <span class="sm">هفت روز ضمانت بازگشت کالا</span>
                                     </div>
                                 </div>
-                            </div>
+                            </div>*@
                         </div>
 
                         <div id="price-section-md" class="uk-position-bottom uk-position-medium">

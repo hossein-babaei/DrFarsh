@@ -11,6 +11,10 @@ namespace Gheytaran.Data
         [StringLength(20, MinimumLength = 3, ErrorMessage = "{0} باید بین {2} تا {1} کاراکتر باشد.")]
         public string Tel { get; set; }
 
+        [Display(Name = "تلفن همراه اعلانیه ثبت سفارش")]
+        [StringLength(20, MinimumLength = 3, ErrorMessage = "{0} باید بین {2} تا {1} کاراکتر باشد.")]
+        public string OrderNotificationPhoneNumber { get; set; }
+
         [Display(Name = "تلفن همراه")]
         [StringLength(20, MinimumLength = 3, ErrorMessage = "{0} باید بین {2} تا {1} کاراکتر باشد.")]
         public string Mobile { get; set; }
@@ -141,6 +145,10 @@ namespace Gheytaran.Data
 
         [Display(Name = "هزینه ارسال")]
         public double ShippingPrice { get; set; } = 10000;
+
+        [Display(Name = "بازه زمانی ارسال")]
+        [StringLength(128, MinimumLength = 3, ErrorMessage = "{0} باید بین {2} تا {1} کاراکتر باشد.")]
+        public string ShippingTimeRange { get; set; }
 
         [Display(Name = "پیوند زرین پال")]
         public string ZarinpalUrl { get; set; }

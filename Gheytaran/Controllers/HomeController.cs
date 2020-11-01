@@ -171,7 +171,12 @@ namespace Gheytaran.Controllers
                         throw e;
                     }
 
-                    ViewData["Domain"] = await db.Config.AsNoTracking().Select(a => a.Domain).FirstAsync();
+                    ViewData["Config"] = await db.Config.AsNoTracking().Select(a => new ProductPageConfigVM
+                    {
+                        Domain = a.Domain,
+                        ShippingTimeRange = a.ShippingTimeRange
+                    }).FirstAsync();
+
                     var category = product.Category;
                     List<Category> parents = new List<Category>
                     {
@@ -1302,6 +1307,7 @@ namespace Gheytaran.Controllers
                             {
                                 await db.SaveChangesAsync();
                                 var r = await _smsSender.SendPattern(order.ApplicationUser.PhoneNumber, $"{order.Number}|{order.ApplicationUser.Firstname} {order.ApplicationUser.Lastname}", "order0");
+                                var r2 = await _smsSender.SendPattern(config.OrderNotificationPhoneNumber, order.Number, "order-admin");
                                 HttpContext.Request.Cookies.TryGetValue("parsmvcBasket", out string cookie);
                                 if (!string.IsNullOrEmpty(cookie))
                                 {
@@ -1353,7 +1359,6 @@ namespace Gheytaran.Controllers
             }
             return BadRequest();
         }
-
 
         [HttpPost]
         public async Task<IActionResult> AjaxSearch(string keyword)
@@ -1558,7 +1563,7 @@ namespace Gheytaran.Controllers
                     "off" => data.OrderByDescending(a => a.b.Discount),
                     "priceAsc" => data.OrderBy(a => a.b.Price),
                     "priceDesc" => data.OrderByDescending(a => a.b.Price),
-                    _ => data.OrderByDescending(a => a.a.ViewCount)
+                    _ => data.OrderBy(a => a.b.Price)
                 };
 
                 var pageNum = p ?? 1;
@@ -1612,7 +1617,7 @@ namespace Gheytaran.Controllers
                                            join b in db.ProductVariant on a.Id equals b.ProductId
                                            join c in db.Size on b.SizeId equals c.Id
                                            where !string.IsNullOrEmpty(a.Picture) && a.ProductVariants.Any() && a.ProductAttrs.Any() && a.CategoryId.Equals(category.Id)
-                                           orderby a.ViewCount descending
+                                           orderby b.Price ascending
                                            select new HomeProductVM
                                            {
                                                Id = a.Id,

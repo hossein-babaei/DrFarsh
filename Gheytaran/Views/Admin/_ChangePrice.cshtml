@@ -29,7 +29,13 @@
                     <input name="attrVal" type="hidden" value="@ViewBag.attrVal" />
                     <input name="size" type="hidden" value="@ViewBag.size" />
                     <label class="uk-form-label">عدد را وارد نمائید</label>
-                    <input name="changePercent" dir="ltr" class="uk-input uk-border-rounded" type="number" value="0" min="-1000" max="1000" step="0.1" />
+                    <input name="amount" dir="ltr" class="uk-input uk-border-rounded" type="number" value="0" step="0.1" />
+                    <label class="uk-form-label uk-margin-small-top">نوع تغییر قیمت را انتخاب کنید (عدد وارد شده در بالا مبلغ ثابت است یا درصد)</label>
+                    <div class="uk-margin-small uk-grid-small uk-child-width-auto uk-grid">
+                        <label><input class="uk-radio" type="radio" name="type" value="amount" checked /> مبلغ ثابت</label>
+                        <label><input class="uk-radio" type="radio" name="type" value="percent" /> درصد</label>
+                    </div>
+
                 </form>
             </div>
             <div class="uk-modal-footer uk-text-center">

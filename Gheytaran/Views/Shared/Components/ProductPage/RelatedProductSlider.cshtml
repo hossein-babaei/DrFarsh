@@ -16,7 +16,7 @@
             {
                 var ttl = _linkTools.EncodePersianLink(item.Title);
 
-                <a class="swiper-slide product-slide uk-display-block uk-box-shadow-small uk-box-shadow-hover-medium uk-position-relative" title="@item.Title" asp-action="Product" asp-route-id="@item.Id" asp-route-title="@ttl">
+                <a class="swiper-slide product-slide uk-display-block uk-box-shadow-small uk-box-shadow-hover-medium uk-position-relative" title="@item.Title" asp-action="Product" asp-route-id="@item.Id" asp-route-title="@ttl" target="_blank">
                     <div class="uk-text-center">
                         <img class="swiper-lazy home-prd-pic" data-src="/img/product/@item.Id/md-@item.Picture" alt="@item.Title" />
                         <div class="swiper-lazy-preloader"></div>
