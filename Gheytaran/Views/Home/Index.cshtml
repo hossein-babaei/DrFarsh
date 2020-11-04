@@ -4,7 +4,6 @@
 
 @{
     ViewData["Panel"] = false;
-    Calculator calculator = new Calculator();
 }
 @section Meta{
     <title>@Model.Title</title>
@@ -81,13 +80,12 @@
                                 {
                                     if (item.Variants.Discount > 0)
                                     {
-                                        var discount = calculator.CalcDiscount(item.Variants.Price, item.Variants.Discount);
                                         <div class="uk-text-left">
                                             <span class="off-badge">@item.Variants.Discount%</span>
                                             <span class="uk-text-muted uk-text-light price line-through">@item.Variants.Price.ToString("N0") <span class="uk-visible@m">تومان</span></span>
                                         </div>
                                         <div class="main-color uk-text-left uk-text-bold">
-                                            <span class="price">@((item.Variants.Price - discount).ToString("N0")) تومان</span>
+                                            <span class="price">@item.Variants.DiscountedPrice.ToString("N0") تومان</span>
                                         </div>
                                     }
                                     else
@@ -179,13 +177,12 @@
                                 {
                                     if (item.Discount > 0)
                                     {
-                                        var discount = calculator.CalcDiscount(item.Price, item.Discount);
                                         <div class="uk-text-left">
                                             <span class="off-badge">@item.Discount%</span>
                                             <span class="uk-text-muted uk-text-light price line-through">@item.Price.ToString("N0") <span class="uk-visible@m">تومان</span></span>
                                         </div>
                                         <div class="main-color uk-text-left uk-text-bold">
-                                            <span class="price">@((item.Price - discount).ToString("N0")) تومان</span>
+                                            <span class="price">@item.DiscountedPrice.ToString("N0") تومان</span>
                                         </div>
                                     }
                                     else
@@ -242,13 +239,12 @@
                                 {
                                     if (item.Variants.Discount > 0)
                                     {
-                                        var discount = calculator.CalcDiscount(item.Variants.Price, item.Variants.Discount);
                                         <div class="uk-text-left">
                                             <span class="off-badge">@item.Variants.Discount%</span>
                                             <span class="uk-text-muted uk-text-light price line-through">@item.Variants.Price.ToString("N0") <span class="uk-visible@m">تومان</span></span>
                                         </div>
                                         <div class="main-color uk-text-left uk-text-bold">
-                                            <span class="price">@((item.Variants.Price - discount).ToString("N0")) تومان</span>
+                                            <span class="price">@item.Variants.DiscountedPrice.ToString("N0") تومان</span>
                                         </div>
                                     }
                                     else

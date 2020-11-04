@@ -1,0 +1,77 @@
+﻿@model Complaint
+@using reCAPTCHA.AspNetCore
+@using reCAPTCHA.AspNetCore.Versions
+@using Microsoft.Extensions.Options
+@inject IOptions<RecaptchaSettings> RecaptchaSettings
+
+@{
+    ViewData["Panel"] = false;
+}
+@section Meta{
+    <title>شکایات و انتقادات</title>
+    <meta name="robots" content="none" />
+}
+@section Scripts{
+    <partial name="_ValidationScriptsPartial" />
+}
+
+<div class="uk-container uk-container-large">
+    <div class="pg-box uk-box-shadow-medium">
+        <div class="box-head">
+            <h5 class="text900 pg-title">شکایات و انتقادات</h5>
+        </div>
+        <div class="body">
+            <form method="post" autocomplete="off" asp-action="Complaint" class="uk-grid-medium uk-child-width-1-1 uk-child-width-1-2@m" data-uk-grid>
+                <div class="uk-width-1-1">
+                    <h1 class="uk-h5 uk-text-light">هرگونه شکایت یا انتقاد از فروشگاه داشته باشید، می توانید از طریق فرم زیر اقدام کنید.</h1>
+                </div>
+                <div>
+                    <span class="label">
+                        <span class="uk-text-top" data-uk-icon="icon: quote-right; ratio: 0.9"></span>
+                        <label class="uk-form-label main-color uk-text-bold" asp-for="Subject"></label>
+                    </span>
+                    <input asp-for="Subject" class="uk-border-rounded hb-input" />
+                    <span asp-validation-for="Subject" class="uk-text-danger xs"></span>
+                </div>
+                <div>
+                    <span class="label">
+                        <span class="uk-text-top" data-uk-icon="icon: user; ratio: 0.9"></span>
+                        <label class="uk-form-label main-color uk-text-bold" asp-for="FullName"></label>
+                    </span>
+                    <input asp-for="FullName" class="uk-border-rounded hb-input" />
+                    <span asp-validation-for="FullName" class="uk-text-danger xs"></span>
+                </div>
+                <div>
+                    <span class="label">
+                        <span class="uk-text-top" data-uk-icon="icon: mail; ratio: 0.9"></span>
+                        <label class="uk-form-label main-color uk-text-bold" asp-for="Email"></label>
+                    </span>
+                    <input asp-for="Email" dir="ltr" class="uk-border-rounded hb-input" />
+                    <span asp-validation-for="Email" class="uk-text-danger xs"></span>
+                </div>
+                <div>
+                    <span class="label">
+                        <span class="uk-text-top" data-uk-icon="icon: phone; ratio: 0.9"></span>
+                        <label class="uk-form-label main-color uk-text-bold" asp-for="PhoneNumber"></label>
+                    </span>
+                    <input asp-for="PhoneNumber" dir="ltr" class="uk-border-rounded hb-input" />
+                    <span asp-validation-for="PhoneNumber" class="uk-text-danger xs"></span>
+                </div>
+                <div class="uk-width-1-1">
+                    <span class="label">
+                        <span class="uk-text-top" data-uk-icon="icon: pencil; ratio: 0.9"></span>
+                        <label class="uk-form-label main-color uk-text-bold" asp-for="ComplaintText"></label>
+                    </span>
+                    <textarea asp-for="ComplaintText" class="uk-border-rounded hb-textarea" rows="3"></textarea>
+                    <span asp-validation-for="ComplaintText" class="uk-text-danger xs"></span>
+                </div>
+                <div class="uk-width-1-1">
+                    <div class="uk-text-left">
+                        <button class="uk-button uk-button-primary hb-button">ثبت و ارسال</button>
+                    </div>
+                </div>
+                @(Html.Recaptcha<RecaptchaV3HiddenInput>(RecaptchaSettings?.Value, new RecaptchaV3HiddenInput { Language = "fa", Settings = RecaptchaSettings?.Value }))
+            </form>
+        </div>
+    </div>
+</div>

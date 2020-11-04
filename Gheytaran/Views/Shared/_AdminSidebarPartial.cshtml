@@ -37,6 +37,9 @@
     <li @if (param == 8) { <text> class="active" </text> }>
         <a asp-action="Category" asp-controller="Admin"><i class="uk-margin-left fas fa-cubes"></i>مدیریت دسته ها</a>
     </li>
+    <li @if (param == 19) { <text> class="active" </text> }>
+        <a asp-action="Complaint" asp-controller="Admin"><i class="uk-margin-left fas fa-envelope"></i>شکایات و انتقادات</a>
+    </li>
     <li class="uk-parent @if (param == 200 || param == 201) { <text>uk-open</text> }">
         <a><i class="uk-margin-left fas fa-comment"></i>نقد و بررسی</a>
         <ul class="uk-nav-sub">

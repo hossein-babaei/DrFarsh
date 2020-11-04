@@ -4,7 +4,6 @@
 
 @{
     ViewData["Panel"] = true;
-    Calculator calculator = new Calculator();
     string titleLink = _linkTools.EncodePersianLink(Model.Title);
     var config = (ProductPageConfigVM)ViewData["Config"];
     int counter = 1;
@@ -157,14 +156,14 @@
                                             </div>
                                         </div>
                                         <div class="xs uk-margin-top">
-                                            <span class="main-color">تنوع محصول: </span>
+                                            <span class="main-color">رنگ های موجود: </span>
                                             <div class="uk-grid-small uk-child-width-auto uk-margin-small-top" data-uk-grid>
                                                 <a asp-action="Product" asp-route-id="@Model.Id" asp-route-title="@titleLink">
                                                     <img data-src="/img/product/@Model.Id/sm-@Model.Picture" alt="@Model.Title" width="64" data-uk-img />
                                                 </a>
                                                 @if (Model.ProductRelatedId.HasValue)
                                                 {
-                                                    foreach (var item in Model.ProductRelated.Products.Where(a => !a.Id.Equals(Model.Id)))
+                                                    foreach (var item in Model.ProductRelated.Products.Where(a => !a.Id.Equals(Model.Id) && !string.IsNullOrEmpty(a.Picture)))
                                                     {
                                                         <a asp-action="Product" asp-route-id="@item.Id" asp-route-title="@(_linkTools.EncodePersianLink(item.Title))">
                                                             <img data-src="/img/product/@item.Id/sm-@item.Picture" alt="@item.Title" width="64" data-uk-img />
@@ -187,15 +186,12 @@
                                         {
                                             if (firstVar.Discount > 0)
                                             {
-                                                var discount = calculator.CalcDiscount(firstVar.Price, firstVar.Discount);
-                                                var price = firstVar.Price - discount;
-
                                                 <div class="uk-text-center">
                                                     <span class="uk-text-muted uk-text-light price line-through">@firstVar.Price.ToString("N0")</span>
                                                     <span class="off-badge">@firstVar.Discount%</span>
                                                 </div>
                                                 <p class="main-color uk-text-bold uk-text-center uk-margin-small-top xl">
-                                                    <span>@price.ToString("N0") </span>
+                                                    <span>@firstVar.DiscountedPrice.ToString("N0") </span>
                                                     <span>تومان</span>
                                                 </p>
                                             }
@@ -297,15 +293,12 @@
                                 {
                                     if (firstVar.Discount > 0)
                                     {
-                                        var discount = calculator.CalcDiscount(firstVar.Price, firstVar.Discount);
-                                        var price = firstVar.Price - discount;
-
                                         <div class="uk-text-left">
                                             <span class="uk-text-muted uk-text-light price line-through">@firstVar.Price.ToString("N0")</span>
                                             <span class="off-badge">@firstVar.Discount%</span>
                                         </div>
                                         <p class="main-color uk-text-bold uk-text-left uk-margin-small-top xl">
-                                            <span>@price.ToString("N0") </span>
+                                            <span>@firstVar.DiscountedPrice.ToString("N0") </span>
                                             <span>تومان</span>
                                         </p>
                                     }

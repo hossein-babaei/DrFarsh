@@ -32,6 +32,7 @@ namespace Gheytaran.Controllers
         private readonly Payment _payment;
         private readonly Authority _authority;
         private readonly Transactions _transactions;
+        private readonly Calculator _calculator = new Calculator();
 
         public HomeController(
             ApplicationDbContext context,
@@ -86,7 +87,8 @@ namespace Gheytaran.Controllers
                                        Discount = b.Discount,
                                        Price = b.Price,
                                        Stock = b.Stock,
-                                       Size = c.Title
+                                       Size = c.Title,
+                                       DiscountedPrice = b.DiscountedPrice
                                    }).AsNoTracking().Take(10).ToListAsync();
 
             var popularProducts = await (from a in db.Product
@@ -1377,14 +1379,14 @@ namespace Gheytaran.Controllers
         }
 
         [Route("search/{p?}")]
-        public async Task<IActionResult> Search(string q, int? p, bool? stock, int[] brand, int[] size, string sort)
+        public async Task<IActionResult> Search(string q, int? p, bool? stock, int[] brand, int[] size, string sort, double? min, double? max)
         {
             if (Request.IsAjaxRequest())
             {
                 var data = from a in db.Product
                            join b in db.ProductVariant on a.Id equals b.ProductId
                            join c in db.Size on b.SizeId equals c.Id
-                           where !string.IsNullOrEmpty(a.Picture) && a.ProductVariants.Any() && a.ProductAttrs.Any() && (a.Title.Contains(q) || a.Subtitle.Contains(q))
+                           where !string.IsNullOrEmpty(a.Picture) && a.ProductVariants.Any() && a.ProductAttrs.Any() && (a.Title.Contains(q) || a.Subtitle.Contains(q)) && min.Value <= b.DiscountedPrice && max.Value >= b.DiscountedPrice
                            select new { a, b, c.Title };
 
                 if (stock.HasValue)
@@ -1407,9 +1409,9 @@ namespace Gheytaran.Controllers
                     "popular" => data.OrderByDescending(a => a.a.ViewCount),
                     "recent" => data.OrderByDescending(a => a.a.LastUpdate),
                     "off" => data.OrderByDescending(a => a.b.Discount),
-                    "priceAsc" => data.OrderBy(a => a.b.Price),
-                    "priceDesc" => data.OrderByDescending(a => a.b.Price),
-                    _ => data.OrderByDescending(a => a.a.ViewCount)
+                    "priceAsc" => data.OrderBy(a => a.b.DiscountedPrice),
+                    "priceDesc" => data.OrderByDescending(a => a.b.DiscountedPrice),
+                    _ => data.OrderBy(a => a.b.DiscountedPrice)
                 };
 
                 var pageNum = p ?? 1;
@@ -1422,7 +1424,8 @@ namespace Gheytaran.Controllers
                     Size = a.Title,
                     Discount = a.b.Discount,
                     Price = a.b.Price,
-                    Stock = a.b.Stock
+                    Stock = a.b.Stock,
+                    DiscountedPrice = a.b.DiscountedPrice
                 }).ToPagedListAsync(pageNum, 20);
 
                 ViewBag.data = onePageOfData;
@@ -1431,6 +1434,8 @@ namespace Gheytaran.Controllers
                 ViewBag.brand = brand;
                 ViewBag.size = size;
                 ViewBag.sort = sort;
+                ViewBag.min = min;
+                ViewBag.max = max;
                 return PartialView("_Search");
             }
             else
@@ -1455,7 +1460,7 @@ namespace Gheytaran.Controllers
                            join b in db.ProductVariant on a.Id equals b.ProductId
                            join c in db.Size on b.SizeId equals c.Id
                            where !string.IsNullOrEmpty(a.Picture) && a.ProductVariants.Any() && a.ProductAttrs.Any() && (a.Title.Contains(q) || a.Subtitle.Contains(q))
-                           orderby a.ViewCount descending
+                           orderby b.DiscountedPrice ascending
                            select new HomeProductVM
                            {
                                Id = a.Id,
@@ -1465,10 +1470,22 @@ namespace Gheytaran.Controllers
                                Size = c.Title,
                                Discount = b.Discount,
                                Price = b.Price,
-                               Stock = b.Stock
+                               Stock = b.Stock,
+                               DiscountedPrice = b.DiscountedPrice
                            };
                 var pageNum = p ?? 1;
                 var onePageOfData = await data.ToPagedListAsync(pageNum, 20);
+
+                double maxPrice = 0;
+                if (onePageOfData.Any())
+                {
+                    maxPrice = await (from a in db.Product
+                                      join b in db.ProductVariant on a.Id equals b.ProductId
+                                      where !string.IsNullOrEmpty(a.Picture) && a.ProductVariants.Any() && a.ProductAttrs.Any() && (a.Title.Contains(q) || a.Subtitle.Contains(q))
+                                      select b).AsNoTracking().MaxAsync(a => a.DiscountedPrice);
+                }
+                ViewData["maxPrice"] = maxPrice;
+
                 ViewBag.data = onePageOfData;
                 ViewBag.q = q;
                 return View();
@@ -1505,7 +1522,7 @@ namespace Gheytaran.Controllers
         }
 
         [Route("catalog/{route}/{p?}")]
-        public async Task<IActionResult> Catalog(string route, int? p, bool? stock, string[] val, int[] brand, int[] size, string sort, string keyword)
+        public async Task<IActionResult> Catalog(string route, int? p, bool? stock, string[] val, int[] brand, int[] size, string sort, string keyword, double? min, double? max)
         {
             if (string.IsNullOrWhiteSpace(route))
                 return NotFound();
@@ -1519,7 +1536,7 @@ namespace Gheytaran.Controllers
                 var data = from a in db.Product
                            join b in db.ProductVariant on a.Id equals b.ProductId
                            join c in db.Size on b.SizeId equals c.Id
-                           where !string.IsNullOrEmpty(a.Picture) && a.ProductVariants.Any() && a.ProductAttrs.Any() && a.CategoryId.Equals(category.Id)
+                           where !string.IsNullOrEmpty(a.Picture) && a.ProductVariants.Any() && a.ProductAttrs.Any() && a.CategoryId.Equals(category.Id) && min.Value <= b.DiscountedPrice && max.Value >= b.DiscountedPrice
                            select new { a, b, c.Title };
 
                 if (val.Length > 0)
@@ -1561,9 +1578,9 @@ namespace Gheytaran.Controllers
                     "popular" => data.OrderByDescending(a => a.a.ViewCount),
                     "recent" => data.OrderByDescending(a => a.a.LastUpdate),
                     "off" => data.OrderByDescending(a => a.b.Discount),
-                    "priceAsc" => data.OrderBy(a => a.b.Price),
-                    "priceDesc" => data.OrderByDescending(a => a.b.Price),
-                    _ => data.OrderBy(a => a.b.Price)
+                    "priceAsc" => data.OrderBy(a => a.b.DiscountedPrice),
+                    "priceDesc" => data.OrderByDescending(a => a.b.DiscountedPrice),
+                    _ => data.OrderBy(a => a.b.DiscountedPrice)
                 };
 
                 var pageNum = p ?? 1;
@@ -1576,7 +1593,8 @@ namespace Gheytaran.Controllers
                     Size = a.Title,
                     Discount = a.b.Discount,
                     Price = a.b.Price,
-                    Stock = a.b.Stock
+                    Stock = a.b.Stock,
+                    DiscountedPrice = a.b.DiscountedPrice
                 }).ToPagedListAsync(pageNum, 20);
 
                 ViewBag.data = onePageOfData;
@@ -1586,6 +1604,8 @@ namespace Gheytaran.Controllers
                 ViewBag.size = size;
                 ViewBag.sort = sort;
                 ViewBag.val = val;
+                ViewBag.min = min;
+                ViewBag.max = max;
 
                 return PartialView("_Catalog");
             }
@@ -1617,7 +1637,7 @@ namespace Gheytaran.Controllers
                                            join b in db.ProductVariant on a.Id equals b.ProductId
                                            join c in db.Size on b.SizeId equals c.Id
                                            where !string.IsNullOrEmpty(a.Picture) && a.ProductVariants.Any() && a.ProductAttrs.Any() && a.CategoryId.Equals(category.Id)
-                                           orderby b.Price ascending
+                                           orderby b.DiscountedPrice ascending
                                            select new HomeProductVM
                                            {
                                                Id = a.Id,
@@ -1627,19 +1647,30 @@ namespace Gheytaran.Controllers
                                                Size = c.Title,
                                                Discount = b.Discount,
                                                Price = b.Price,
-                                               Stock = b.Stock
+                                               Stock = b.Stock,
+                                               DiscountedPrice = b.DiscountedPrice
                                            }).ToPagedListAsync(pageNum, 20);
                 ViewBag.data = onePageOfData;
 
                 ViewData["brands"] = await db.Brand.FromSqlRaw("select * from dbo.Brand where Status=1").AsNoTracking().OrderBy(a => a.Title).ToListAsync();
                 ViewData["sizes"] = await db.Size.FromSqlRaw("select * from dbo.Size where Status=1").AsNoTracking().OrderBy(a => a.Title).ToListAsync();
 
+                double maxPrice = 0;
+                if (onePageOfData.Any())
+                {
+                    maxPrice = await (from a in db.Product
+                                      join b in db.ProductVariant on a.Id equals b.ProductId
+                                      where !string.IsNullOrEmpty(a.Picture) && a.ProductVariants.Any() && a.ProductAttrs.Any() && a.CategoryId.Equals(category.Id)
+                                      select b).AsNoTracking().MaxAsync(a => a.DiscountedPrice);
+                }
+                ViewData["maxPrice"] = maxPrice;
+
                 return View();
             }
         }
 
         [Route("products/{key}")]
-        public async Task<IActionResult> TagPage(string key, int? p, bool? stock, int[] brand, int[] size, string sort)
+        public async Task<IActionResult> TagPage(string key, int? p, bool? stock, int[] brand, int[] size, string sort, double? min, double? max)
         {
             if (string.IsNullOrWhiteSpace(key))
             {
@@ -1649,7 +1680,7 @@ namespace Gheytaran.Controllers
             var data = from a in db.Product
                        join b in db.ProductVariant on a.Id equals b.ProductId
                        join c in db.Size on b.SizeId equals c.Id
-                       where !string.IsNullOrEmpty(a.Picture) && a.ProductVariants.Any() && a.ProductAttrs.Any()
+                       where !string.IsNullOrEmpty(a.Picture) && a.ProductVariants.Any() && a.ProductAttrs.Any() && min.Value <= b.DiscountedPrice && max.Value >= b.DiscountedPrice
                        select new { a, b, c.Title };
 
             if (key.Equals("latest-product"))
@@ -1678,7 +1709,7 @@ namespace Gheytaran.Controllers
                 if (tag != null)
                 {
                     var productIds = await db.ProductTag.FromSqlInterpolated($"select * from dbo.ProductTag where TagId={tag.Id}").AsNoTracking().Select(a => a.ProductId).ToListAsync();
-                    data = data.Where(a => productIds.Contains(a.a.Id)).OrderByDescending(a => a.a.Id);
+                    data = data.Where(a => productIds.Contains(a.a.Id)).OrderBy(a => a.b.DiscountedPrice);
                     ViewBag.name = tag.Name;
                 }
                 else
@@ -1711,9 +1742,9 @@ namespace Gheytaran.Controllers
                         "popular" => data.OrderByDescending(a => a.a.ViewCount),
                         "recent" => data.OrderByDescending(a => a.a.LastUpdate),
                         "off" => data.OrderByDescending(a => a.b.Discount),
-                        "priceAsc" => data.OrderBy(a => a.b.Price),
-                        "priceDesc" => data.OrderByDescending(a => a.b.Price),
-                        _ => data.OrderByDescending(a => a.a.ViewCount)
+                        "priceAsc" => data.OrderBy(a => a.b.DiscountedPrice),
+                        "priceDesc" => data.OrderByDescending(a => a.b.DiscountedPrice),
+                        _ => data.OrderBy(a => a.b.DiscountedPrice)
                     };
                 }
 
@@ -1727,10 +1758,13 @@ namespace Gheytaran.Controllers
                     Size = a.Title,
                     Discount = a.b.Discount,
                     Price = a.b.Price,
-                    Stock = a.b.Stock
+                    Stock = a.b.Stock,
+                    DiscountedPrice = a.b.DiscountedPrice
                 }).ToPagedListAsync(pageNum, 20);
                 ViewBag.data = onePageOfData;
                 ViewBag.key = key;
+                ViewBag.min = min;
+                ViewBag.max = max;
 
                 return PartialView("_TagPage");
             }
@@ -1746,7 +1780,8 @@ namespace Gheytaran.Controllers
                     Size = a.Title,
                     Discount = a.b.Discount,
                     Price = a.b.Price,
-                    Stock = a.b.Stock
+                    Stock = a.b.Stock,
+                    DiscountedPrice = a.b.DiscountedPrice
                 }).ToPagedListAsync(pageNum, 20);
 
                 ViewBag.data = onePageOfData;
@@ -1754,6 +1789,16 @@ namespace Gheytaran.Controllers
 
                 ViewData["brands"] = await db.Brand.FromSqlRaw("select * from dbo.Brand where Status=1").AsNoTracking().OrderBy(a => a.Title).ToListAsync();
                 ViewData["sizes"] = await db.Size.FromSqlRaw("select * from dbo.Size where Status=1").AsNoTracking().OrderBy(a => a.Title).ToListAsync();
+
+                double maxPrice = 0;
+                if (onePageOfData.Any())
+                {
+                    maxPrice = await (from a in db.Product
+                                      join b in db.ProductVariant on a.Id equals b.ProductId
+                                      where !string.IsNullOrEmpty(a.Picture) && a.ProductVariants.Any() && a.ProductAttrs.Any()
+                                      select b).AsNoTracking().MaxAsync(a => a.DiscountedPrice);
+                }
+                ViewData["maxPrice"] = maxPrice;
 
                 return View();
             }
@@ -1788,7 +1833,8 @@ namespace Gheytaran.Controllers
                 try
                 {
                     await db.SaveChangesAsync();
-                    TempData["msg"] = "پیغام شما برای کارشناسان ما ارسال شد. پس از بررسی در صورت لزوم با شما تماس گرفته می شود. |danger";
+                    TempData["msg"] = "پیغام شما برای کارشناسان ما ارسال شد. پس از بررسی در صورت لزوم با شما تماس گرفته می شود. |success";
+                    return RedirectToAction("Index");
                 }
                 catch (Exception)
                 {
@@ -1800,6 +1846,39 @@ namespace Gheytaran.Controllers
                 TempData["msg"] = "درخواست شما غیر مجاز است. لطفا فرم را بررسی نمائید. |danger";
             }
             return RedirectToAction("Contact");
+        }
+
+        [HttpGet("complaint")]
+        public IActionResult Complaint()
+        {
+            return View();
+        }
+
+        [HttpPost("complaint")]
+        [ValidateRecaptcha]
+        [ValidateAntiForgeryToken()]
+        public async Task<IActionResult> Complaint(Complaint c)
+        {
+            if (ModelState.IsValid)
+            {
+                c.IsRead = false;
+                db.Add(c);
+                try
+                {
+                    await db.SaveChangesAsync();
+                    TempData["msg"] = "پیغام شما برای کارشناسان ما ارسال شد. پس از بررسی در صورت لزوم با شما تماس گرفته می شود. |success";
+                    return RedirectToAction("Index");
+                }
+                catch (Exception)
+                {
+                    TempData["msg"] = "عملیات با خطا مواجه شد. خطا در برقراری ارتباط با سرور. |danger";
+                }
+            }
+            else
+            {
+                TempData["msg"] = "درخواست شما غیر مجاز است. لطفا فرم را بررسی نمائید. |danger";
+            }
+            return View();
         }
 
         [HttpGet("blog")]

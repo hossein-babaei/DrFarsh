@@ -26,6 +26,7 @@ namespace Gheytaran.Data
         public DbSet<Category> Category { get; set; }
         public DbSet<City> City { get; set; }
         public DbSet<Comment> Comment { get; set; }
+        public DbSet<Complaint> Complaint { get; set; }
         public DbSet<Config> Config { get; set; }
         public DbSet<ContactUs> ContactUs { get; set; }
         public DbSet<MainSlider> MainSlider { get; set; }

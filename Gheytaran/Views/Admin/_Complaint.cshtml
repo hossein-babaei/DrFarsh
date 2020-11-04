@@ -1,0 +1,36 @@
+﻿@model Complaint
+<div class="uk-modal-dialog">
+    <div class="uk-modal-header uk-light">
+        <h2 class="uk-modal-title">جزئیات</h2>
+    </div>
+    <div class="uk-modal-body">
+        <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+            <div>
+                <label asp-for="FullName" class="uk-form-label"></label>
+                <input asp-for="FullName" class="uk-input uk-border-rounded" disabled="disabled" />
+            </div>
+            <div>
+                <label asp-for="PhoneNumber" class="uk-form-label"></label>
+                <input asp-for="PhoneNumber" dir="ltr" class="uk-input uk-border-rounded" disabled="disabled" />
+            </div>
+            @if (!string.IsNullOrEmpty(Model.Email))
+            {
+                <div>
+                    <label asp-for="Email" class="uk-form-label"></label>
+                    <input asp-for="Email" dir="ltr" class="uk-input uk-border-rounded" disabled="disabled" />
+                </div>
+            }
+            <div>
+                <label asp-for="Subject" class="uk-form-label"></label>
+                <input asp-for="Subject" class="uk-input uk-border-rounded" disabled="disabled" />
+            </div>
+            <div>
+                <label asp-for="ComplaintText" class="uk-form-label"></label>
+                <textarea asp-for="ComplaintText" class="uk-textarea uk-border-rounded" rows="4" disabled="disabled"></textarea>
+            </div>
+        </div>
+    </div>
+    <div class="uk-modal-footer uk-text-center">
+        <button class="uk-button uk-button-danger uk-modal-close" type="button">بازگشت</button>
+    </div>
+</div>

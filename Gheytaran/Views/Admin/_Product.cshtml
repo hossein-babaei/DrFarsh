@@ -116,7 +116,7 @@
     @if (data.PageCount > 1)
     {
         <div class="uk-text-center uk-width-1-1 uk-margin-top" dir="ltr">
-            @Html.PagedListPager(data, page => Url.Action("Product", new { pageNumber = page, title = ViewBag.title }), X.PagedList.Mvc.Core.Common.PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "append", LoadingElementId = "preloader", OnSuccess = "goUp" }))
+            @Html.PagedListPager(data, page => Url.Action("Product", new { pageNumber = page, filterby = ViewBag.filterby, param = ViewBag.param, param1 = ViewBag.param1, param2 = ViewBag.param2 }), X.PagedList.Mvc.Core.Common.PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "append", LoadingElementId = "#preloader", OnSuccess = "goUp" }))
         </div>
     }
 }

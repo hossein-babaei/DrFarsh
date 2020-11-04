@@ -32,6 +32,11 @@ function remove(i) {
         search();
     }
 }
+function goUp() {
+    $('html, body').animate({
+        scrollTop: 0
+    }, 500);
+}
 $('.ch').change(function () {
     var id = $(this).data('id');
     var value = $(this).data('value');
@@ -98,4 +103,23 @@ $('#hb-sort .sort-badge').on('click', function () {
 });
 $(document).ready(function () {
     uncheckAll();
+});
+var sliderMax = $('#slider').data('max');
+$('#slider').slider({
+    max: sliderMax,
+    min: 0,
+    values: [0, sliderMax],
+    step: parseFloat(sliderMax) / 20,
+    range: true,
+    change: function (event, ui) {
+        var values = $('#slider').slider('values');
+        $('#minimum-price').text(values[0].formatMoney(0, '.', ','));
+        $('#maximum-price').text(values[1].formatMoney(0, '.', ','));
+        $('input[name=min]').val(values[0]);
+        $('input[name=max]').val(values[1]);
+    }
+});
+$('#search-page').on('submit', function (e) {
+    e.preventDefault();
+    search();
 });

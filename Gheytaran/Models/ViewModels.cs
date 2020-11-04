@@ -114,6 +114,7 @@ namespace Gheytaran.Models
         public string Picture { get; set; }
         public double Price { get; set; }
         public int Discount { get; set; }
+        public double DiscountedPrice { get; set; }
         public int Stock { get; set; }
         public string Size { get; set; }
         public DateTime LastUpdate { get; set; }

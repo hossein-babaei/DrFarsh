@@ -19,6 +19,9 @@ namespace Gheytaran.Data
         [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
         public int Discount { get; set; }
 
+        [Display(Name = "قیمت با تخفیف")]
+        public double DiscountedPrice { get; set; }
+
         [Display(Name = "موجودی انبار")]
         [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
         public int Stock { get; set; }

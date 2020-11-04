@@ -1,0 +1,42 @@
+﻿using System;
+using System.ComponentModel.DataAnnotations;
+
+namespace Gheytaran.Data
+{
+    public class Complaint
+    {
+        [Key]
+        public int Id { get; set; }
+
+        [Display(Name = "نام و نام خانوادگی")]
+        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
+        [StringLength(256, MinimumLength = 4, ErrorMessage = "{0} باید بین {2} تا {1} کاراکتر باشد.")]
+        public string FullName { get; set; }
+
+        [Display(Name = "ایمیل")]
+        [EmailAddress(ErrorMessage = "متن وارد شده شباهتی به ایمیل ندارد.")]
+        [StringLength(256, MinimumLength = 8, ErrorMessage = "{0} باید بین {2} تا {1} کاراکتر باشد.")]
+        public string Email { get; set; }
+
+        [Display(Name = "موضوع")]
+        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
+        [StringLength(256, MinimumLength = 4, ErrorMessage = "{0} باید بین {2} تا {1} کاراکتر باشد.")]
+        public string Subject { get; set; }
+
+        [Display(Name = "متن شکایت")]
+        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
+        [StringLength(1024, MinimumLength = 20, ErrorMessage = "{0} باید بین {2} تا {1} کاراکتر باشد.")]
+        public string ComplaintText { get; set; }
+
+        [Display(Name = "شماره تلفن همراه")]
+        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
+        [StringLength(11, MinimumLength = 11, ErrorMessage = "{0} باید {1} عدد باشد.")]
+        public string PhoneNumber { get; set; }
+
+        [Display(Name = "وضعیت مشاهده")]
+        public bool IsRead { get; set; }
+
+        [Display(Name = "تاریخ ثبت")]
+        public DateTime CreateDate { get; set; } = DateTime.Now;
+    }
+}

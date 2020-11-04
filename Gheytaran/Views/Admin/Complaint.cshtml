@@ -1,0 +1,144 @@
+﻿@model Complaint
+
+@using X.PagedList
+@using X.PagedList.Mvc.Core
+@{
+    ViewData["pageId"] = 19;
+    ViewData["Title"] = "شکایات و انتقادات";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var data = ViewBag.data as IPagedList<Complaint>;
+    int p = data.PageNumber;
+    int s = data.PageSize;
+    int i = 1;
+    if (p > 1)
+    {
+        i = (s * p) - (s - 1);
+    }
+}
+
+@section Scripts{
+    <script>
+
+        function getDetail(id, t) {
+            preloader();
+            var status = true;
+            var tag = $(t).parents('tr').find('.is-read');
+            if (tag.hasClass('uk-text-danger')) {
+
+                $.post('@Url.Action("CheckComplaint")', { 'id': id }, function (res) {
+                    if (res) {
+                        tag.removeClass('uk-text-danger').addClass('uk-text-success').html('<span class="uk-margin-small-right" uk-icon="icon: check; ratio: 1"></span>');
+                    } else {
+                        status = false;
+                    }
+                }, 'json');
+            }
+            if (status) {
+                $.get('@Url.Action("ComplaintInfo")', { 'id': id }, function (r) {
+                    $('#detail-modal').html(r);
+                    UIkit.modal('#detail-modal').show();
+                }, 'html').then(function () {
+                    preloader();
+                });
+            } else {
+                UIkit.notification({ message: "شکایت کاربر هنوز خوانده نشده است لطفا دوباره امتحان کنید", status: "danger", pos: 'bottom-center', timeout: 10000 });
+                preloader();
+            }
+        }
+
+        function remove(id) {
+            $('#delete-modal input').val(id);
+            UIkit.modal('#delete-modal').show();
+        }
+    </script>
+}
+
+
+<div class="uk-grid-collapse uk-child-width-1-1@s uk-margin-bottom" uk-grid>
+    <div class="uk-width-auto@m">
+        <ul class="uk-breadcrumb">
+            <li><a asp-action="Index" asp-controller="Admin">داشبورد</a></li>
+            <li><span>@ViewData["Title"]</span></li>
+        </ul>
+    </div>
+</div>
+
+@if (data.Any())
+{
+    <div id="append" class="box">
+        <div class="uk-overflow-auto">
+            <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-table-middle">
+                <thead>
+                    <tr>
+                        <th width="50">ردیف</th>
+                        <th>@Html.DisplayNameFor(model => model.FullName)</th>
+                        <th>@Html.DisplayNameFor(model => model.CreateDate)</th>
+                        <th>@Html.DisplayNameFor(model => model.Subject)</th>
+                        <th>@Html.DisplayNameFor(model => model.IsRead)</th>
+                        <th width="50">نمایش</th>
+                        <th width="50">حذف</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in data)
+                    {
+                        <tr class="uk-text-center">
+                            <td class="uk-text-center">@i</td>
+                            <td class="uk-text-center">@item.FullName</td>
+                            @{ var dateTime = new PersianDateTime(item.CreateDate); }
+                            <td class="uk-text-center">@dateTime.ToString("yyyy/MM/dd") <br /> @dateTime.ToString("HH:mm:ss")</td>
+                            <td class="uk-text-center">@item.Subject</td>
+                            @if (item.IsRead)
+                            {
+                                <td class="uk-text-center uk-text-success is-read"><i class="fas fa-eye"></i></td>
+                            }
+                            else
+                            {
+                                <td class="uk-text-center uk-text-danger is-read"><span class="far fa-eye-slash"></span></td>
+                            }
+                            <td class="uk-text-center">
+                                <a class="uk-button uk-button-primary uk-button-small" onclick="getDetail(@item.Id, this)"><i class="far fa-eye"></i></a>
+                            </td>
+                            <td class="uk-text-center">
+                                <a class="uk-button uk-button-primary uk-button-small" onclick="remove(@item.Id)"><i class="fas fa-trash-alt"></i></a>
+                            </td>
+                        </tr>
+                        i++;
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (data.PageCount > 1)
+        {
+            <div class="uk-text-center uk-width-1-1 uk-margin-top" dir="ltr">
+                @Html.PagedListPager(data, page => Url.Action("Complaint", new { pageNumber = page }))
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="uk-margin-medium-top uk-margin-medium-bottom">
+        <div class="uk-grid-large uk-text-center uk-child-width-1-1" uk-grid>
+            <div><i class="fas fa-4x fa-exclamation-triangle uk-text-danger"></i></div>
+            <div>
+                <h2>نتیجه ای یافت نشد.</h2>
+            </div>
+        </div>
+    </div>
+}
+<div id="delete-modal" class="uk-flex-top" uk-modal>
+    <div class="uk-modal-dialog uk-modal-body uk-text-center uk-margin-auto-vertical">
+        <form id="delete-form" method="post" asp-action="DeleteComplaint" asp-controller="Admin">
+            <input type="hidden" name="id" />
+            <h3>آیا از حذف این مورد اطمینان دارید؟</h3>
+            <p>این عملیات قابل بازگشت نیست</p>
+            <div class="uk-modal-footer uk-text-center">
+                <button class="uk-button uk-button-primary" onclick="$('#delete-form').submit()" type="button">بلی</button>
+                <button class="uk-button uk-button-danger uk-modal-close" type="button">خیر</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div id="detail-modal" uk-modal></div>

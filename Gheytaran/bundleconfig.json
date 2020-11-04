@@ -148,5 +148,11 @@
     "inputFiles": [
       "wwwroot/css/pagedlist.css"
     ]
+  },
+  {
+    "outputFileName": "wwwroot/lib/jquery-ui.custom/jquery-ui.min.js",
+    "inputFiles": [
+      "wwwroot/lib/jquery-ui.custom/jquery-ui.js"
+    ]
   }
 ]

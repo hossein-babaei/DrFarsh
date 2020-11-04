@@ -31,6 +31,8 @@ namespace Gheytaran.Controllers
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly UserManager<ApplicationUser> _userManager;
 
+        private readonly Calculator _calculator = new Calculator();
+
         public AdminController(
             ApplicationDbContext context,
             SMSSender smsSender,
@@ -1978,6 +1980,11 @@ namespace Gheytaran.Controllers
                     return Redirect(Request.Headers["Referer"].ToString());
                 }
 
+                if (p.Discount > 0)
+                    p.DiscountedPrice = p.Price - _calculator.CalcDiscount(p.Price, p.Discount);
+                else
+                    p.DiscountedPrice = p.Price;
+
                 db.Add(p);
                 try
                 {
@@ -2026,6 +2033,13 @@ namespace Gheytaran.Controllers
                 item.SizeId = p.SizeId;
                 item.Stock = p.Stock;
                 item.Sort = p.Sort;
+
+                if (p.Discount > 0)
+                    p.DiscountedPrice = p.Price - _calculator.CalcDiscount(p.Price, p.Discount);
+                else
+                    p.DiscountedPrice = p.Price;
+
+                item.DiscountedPrice = p.DiscountedPrice;
 
                 db.Update(item);
                 try
@@ -3607,6 +3621,68 @@ namespace Gheytaran.Controllers
                 TempData["msg"] = "عملیات با خطا مواجه شد. لطفا مقادیر فرم را بررسی و دوباره ارسال کنید. |danger";
             }
             return Redirect(Request.Headers["Referer"].ToString());
+        }
+        #endregion
+
+        #region Complaint
+        [HttpGet]
+        public async Task<IActionResult> Complaint(int? pageNumber)
+        {
+            var pageNum = pageNumber ?? 1;
+            var onePageOfData = await db.Complaint.OrderByDescending(a => a.CreateDate).ToPagedListAsync(pageNum, 15);
+            ViewBag.data = onePageOfData;
+
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> CheckComplaint(int id)
+        {
+            var item = await db.Complaint.FindAsync(id);
+            item.IsRead = true;
+            db.Update(item);
+            try
+            {
+                await db.SaveChangesAsync();
+            }
+            catch (Exception e)
+            {
+                TempData["msg"] = $"عملیات با خطا مواجه شد. جزئیات: {e.Message} |danger";
+                return Json(false);
+            }
+
+            return Json(true);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ComplaintInfo(int id)
+        {
+            return PartialView("_Complaint", await db.Complaint.FindAsync(id));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteComplaint(int id)
+        {
+            var item = await db.Complaint.FindAsync(id);
+            if (item != null)
+            {
+                db.Remove(item);
+                try
+                {
+                    await db.SaveChangesAsync();
+                    TempData["msg"] = "عملیات موفقیت آمیز بود. |success";
+                }
+                catch (Exception e)
+                {
+                    TempData["msg"] = $"عملیات با خطا مواجه شد. جزئیات: {e.Message} |danger";
+                }
+            }
+            else
+            {
+                return NotFound();
+            }
+
+            return RedirectToAction("Complaint");
         }
         #endregion
     }

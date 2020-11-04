@@ -5,7 +5,6 @@
 
 @{
     var data = ViewBag.data as IPagedList<HomeProductVM>;
-    Calculator calculator = new Calculator();
 }
 <input id="total-count" value="@data.TotalItemCount" type="hidden" />
 @if (data.TotalItemCount > 0)
@@ -31,13 +30,12 @@
                     {
                         if (item.Discount > 0)
                         {
-                            var discount = calculator.CalcDiscount(item.Price, item.Discount);
                             <div class="uk-text-left">
                                 <span class="off-badge">@item.Discount%</span>
                                 <span class="uk-text-muted uk-text-light price line-through">@item.Price.ToString("N0") <span class="uk-visible@m">تومان</span></span>
                             </div>
                             <div class="main-color uk-text-left uk-text-bold">
-                                <span class="price">@((item.Price - discount).ToString("N0")) تومان</span>
+                                <span class="price">@item.DiscountedPrice.ToString("N0") تومان</span>
                             </div>
                         }
                         else
@@ -54,7 +52,7 @@
         {
             <div class="uk-width-1-1">
                 <div class="uk-text-center bg-w rad-ten uk-padding-small uk-box-shadow-small " dir="ltr">
-                    @Html.PagedListPager(data, page => Url.Action("TagPage", "Home", new { p = page, sort = ViewBag.sort, size = ViewBag.size, key = ViewBag.key, stock = ViewBag.stock, brand = ViewBag.brand }), X.PagedList.Mvc.Core.Common.PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "append" }))
+                    @Html.PagedListPager(data, page => Url.Action("TagPage", "Home", new { p = page, sort = ViewBag.sort, size = ViewBag.size, key = ViewBag.key, stock = ViewBag.stock, brand = ViewBag.brand, min = ViewBag.min, max = ViewBag.max }), X.PagedList.Mvc.Core.Common.PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(new AjaxOptions() { HttpMethod = "POST", UpdateTargetId = "append", LoadingElementId = "#preloader", OnSuccess = "goUp" }))
                 </div>
             </div>
         }

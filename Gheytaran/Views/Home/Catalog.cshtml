@@ -11,7 +11,7 @@
     var cat = (Category)ViewData["cat"];
     var parents = (List<Category>)ViewData["parents"];
     var data = ViewBag.data as IPagedList<HomeProductVM>;
-    Calculator calculator = new Calculator();
+    var maxPrice = (double)ViewData["maxPrice"];
 }
 @section Meta{
     <title>لیست کالا ها در دسته @cat.Name</title>
@@ -19,11 +19,14 @@
 }
 @section Links{
     <link href="~/css/pagedlist.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/lib/jquery-ui.custom/jquery-ui.min.css" rel="stylesheet" />
 }
 @section Scripts{
     <script src="~/lib/jquery-unobtrusive-ajax/jquery.unobtrusive-ajax.min.js"></script>
     <script src="~/lib/sticky-sidebar/resize-sensor.min.js"></script>
     <script src="~/lib/sticky-sidebar/sticky-sidebar.min.js"></script>
+    <script src="~/lib/jquery-ui.custom/jquery-ui.min.js"></script>
+    <script src="~/js/format-money.min.js"></script>
     <script src="~/js/catalog.min.js" asp-append-version="true"></script>
 }
 <form class="uk-container uk-container-large" id="search-page">
@@ -84,6 +87,28 @@
                                             <input type="checkbox" name="stock" value="true" onchange="search()">
                                             <span class="slider uk-box-shadow-medium round"></span>
                                         </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="bg-w rad-ten uk-padding-small uk-box-shadow-small">
+                                    <p class="uk-nav-header">بازه قیمت</p>
+                                    <div id="slider" data-max="@maxPrice"></div>
+                                    <div class="uk-grid-small uk-grid-divider uk-text-center uk-child-width-1-2 uk-text-light uk-margin-small-top sm" data-uk-grid>
+                                        <div>
+                                            <p class="uk-margin-small-bottom">تا</p>
+                                            <p id="maximum-price" class="uk-margin-remove">@maxPrice.ToString("N0")</p>
+                                            <input name="max" type="hidden" value="@maxPrice" />
+                                        </div>
+                                        <div>
+                                            <p class="uk-margin-small-bottom">از</p>
+                                            <p id="minimum-price" class="uk-margin-remove">0</p>
+                                            <input name="min" type="hidden" value="0" />
+                                        </div>
+                                        <div class="uk-width-1-1">
+                                            <span class="uk-button uk-button-primary uk-button-small rad-ten" role="button" onclick="search()">اعمال بازه قیمت</span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -213,13 +238,12 @@
                                                     {
                                                         if (item.Discount > 0)
                                                         {
-                                                            var discount = calculator.CalcDiscount(item.Price, item.Discount);
                                                             <div class="uk-text-left">
                                                                 <span class="off-badge">@item.Discount%</span>
                                                                 <span class="uk-text-muted uk-text-light price line-through">@item.Price.ToString("N0") <span class="uk-visible@m">تومان</span></span>
                                                             </div>
                                                             <div class="main-color uk-text-left uk-text-bold">
-                                                                <span class="price">@((item.Price - discount).ToString("N0")) تومان</span>
+                                                                <span class="price">@item.DiscountedPrice.ToString("N0") تومان</span>
                                                             </div>
                                                         }
                                                         else
