@@ -76,6 +76,9 @@
                                         <tr class="uk-text-center">
                                             <td>@i</td>
                                             <td>@item.Product.Title (@item.Product.ProductVariants.Where(a => a.Id.Equals(item.VariantId)).Single().Size.Title)</td>
+                                            <td>
+                                                @item.Quantity
+                                            </td>
                                             <td class="uk-text-bold">
                                                 <span>@item.Price.ToString("N0")</span>
                                                 <span class="xs">تومان</span>
@@ -83,9 +86,6 @@
                                             <td class="uk-text-bold uk-text-success">
                                                 <span>@item.Discount</span>
                                                 <span class="xs">درصد</span>
-                                            </td>
-                                            <td>
-                                                @item.Quantity
                                             </td>
                                             <td class="uk-text-bold">
                                                 <span>@(((item.Price * item.Quantity) - (item.Price * item.Quantity * item.Discount / 100)).ToString("N0"))</span>
@@ -177,7 +177,7 @@
                                         </div>
                                     </div>
                                     <div class="uk-grid-small" uk-grid>
-                                        <div class="uk-width-expand" uk-leader="fill: .">مبلغ این سفارش: </div>
+                                        <div class="uk-width-expand" uk-leader="fill: .">مبلغ این سفارش </div>
                                         <div>@totalPrice.ToString("N0") <span class="yekan">تومان</span></div>
                                     </div>
                                     <div class="uk-grid-small" uk-grid>

@@ -14,6 +14,10 @@ using reCAPTCHA.AspNetCore;
 using Microsoft.AspNetCore.Rewrite;
 using Microsoft.AspNetCore.Http;
 using WebMarkupMin.AspNetCore3;
+using Jobs;
+using Quartz.Impl;
+using Quartz;
+using Quartz.Spi;
 
 namespace Gheytaran
 {
@@ -30,6 +34,12 @@ namespace Gheytaran
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddHttpClient();
+
+            services.AddSingleton<IJobFactory, SingletonJobFactory>();
+            services.AddSingleton<ISchedulerFactory, StdSchedulerFactory>();
+            services.AddSingleton<KeepAliveJob>();
+            services.AddSingleton(new JobSchedule(jobType: typeof(KeepAliveJob), cronExpression: "0 */3 * ? * *"));
+            services.AddHostedService<QuartzHostedService>();
 
             services.Configure<CookieTempDataProviderOptions>(options =>
             {

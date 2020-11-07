@@ -2,9 +2,18 @@
 @{
     Layout = null;
     int i = 1;
-    double invoiceSum = Model.OrderDetails.Sum(a => a.Quantity * a.Price) + Model.PostPrice.Value;
-    var discount = invoiceSum - Model.PaymentAmount.Value;
+
+
+    var cartItems = Model.OrderDetails.ToList();
+    double totalPrice = cartItems.Sum(a => a.Quantity * a.Price) + Model.PostPrice.Value;
+    var discount = totalPrice * (cartItems.Sum(a => a.Price * a.Quantity * a.Discount) / totalPrice) / 100;
     var orderAdditionalInfo = Newtonsoft.Json.JsonConvert.DeserializeObject<OrderAdditionalInfoVM>(Model.AdditionalInfo);
+
+    var promoCode = new PromotionCode();
+    if (Model.PromotionCodeId.HasValue)
+    {
+        promoCode = Model.PromotionCode;
+    }
 }
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -44,8 +53,8 @@
                         <tr>
                             <th width="20">ردیف</th>
                             <th>کالا</th>
-                            <th>قیمت واحد</th>
                             <th width="35">تعداد</th>
+                            <th>قیمت واحد</th>
                             <th width="30">تخفیف (%)</th>
                             <th>قیمت کل</th>
                         </tr>
@@ -57,25 +66,24 @@
                             <tr class="uk-text-center">
                                 <td>@i</td>
                                 <td>@item.Product.Title</td>
-                                <td class="uk-text-bold">
-                                    <span>@item.Price.ToString("N0")</span>
-                                </td>
                                 <td>
                                     @item.Quantity
+                                </td>
+                                <td class="uk-text-bold">
+                                    <span>@item.Price.ToString("N0")</span>
                                 </td>
                                 <td class="uk-text-bold uk-text-success">
                                     <span>@item.Discount</span>
                                 </td>
                                 <td class="uk-text-bold">
                                     <span>@(((item.Price * item.Quantity) - (item.Price * item.Quantity * item.Discount / 100)).ToString("N0"))</span>
-                                    <span class="xs">تومان</span>
                                 </td>
                             </tr>
                             i++;
                         }
                         <tr>
                             <td colspan="5" class="uk-text-left">جمع کل: </td>
-                            <td>@((invoiceSum - Model.PostPrice.Value - (invoiceSum - Model.PaymentAmount.Value)).ToString("N0"))</td>
+                            <td>@((totalPrice - Model.PostPrice.Value - discount).ToString("N0"))</td>
                         </tr>
                     </tbody>
                 </table>
@@ -98,19 +106,35 @@
                 </div>
                 <div class="uk-grid-small" style="margin-top:8px" uk-grid>
                     <div class="uk-width-expand" uk-leader="fill: .">جمع کل با احتساب هزینه ارسال: </div>
-                    <div>@invoiceSum.ToString("N0") تومان</div>
+                    <div>@totalPrice.ToString("N0") تومان</div>
                 </div>
                 <div class="uk-grid-small" style="margin-top:8px" uk-grid>
                     <div class="uk-width-expand" uk-leader="fill: .">میزان تخفیف: </div>
-                    @if (invoiceSum != Model.PaymentAmount.Value)
+                    @if (discount > 0)
                     {
-                        <div>@((invoiceSum - Model.PaymentAmount.Value).ToString("N0")) تومان</div>
+                        <div>@(discount.ToString("N0")) تومان</div>
                     }
                     else
                     {
                         <div>بدون تخفیف</div>
                     }
                 </div>
+                @if (Model.PromotionCodeId.HasValue)
+                {
+                    <div class="uk-grid-small" style="margin-top:8px" uk-grid>
+                        <div class="uk-width-expand" uk-leader="fill: .">کد تخفیف: </div>
+                        @if (promoCode.Type.Equals((byte)PromoCodeType.Amount))
+                        {
+                            <div>@promoCode.Amount.ToString("N0") <span>تومان</span></div>
+                        }
+                        else
+                        {
+                            var x = totalPrice + Model.PostPrice.Value - discount;
+                            var xt = x * promoCode.Amount / 100;
+                            <div>@promoCode.Amount% معادل @xt.ToString("N0") <span>تومان</span></div>
+                        }
+                    </div>
+                }
                 <div class="uk-grid-small" style="margin-top:8px" uk-grid>
                     <div class="uk-width-expand" uk-leader="fill: .">قابل پرداخت: </div>
                     <div>@Model.PaymentAmount.Value.ToString("N0") تومان</div>
@@ -119,9 +143,9 @@
             <div>
                 <div class="box xxs">
                     <p>پرداختی <span>@Model.PaymentAmount.Value.ToString("N0")</span> تومان از طریق @Model.PaymentPortal.Title با شماره پیگیری <span>@Model.RefId</span></p>
-                    @if (invoiceSum != Model.PaymentAmount.Value)
+                    @if (discount > 0)
                     {
-                        <p class="no-margin">جمع کل تخفیف این خرید <span>@((invoiceSum - Model.PaymentAmount.Value).ToString("N0"))</span>  تومان</p>
+                        <p class="no-margin">جمع کل تخفیف این خرید <span>@((totalPrice - Model.PaymentAmount.Value).ToString("N0"))</span>  تومان</p>
                     }
                 </div>
             </div>
