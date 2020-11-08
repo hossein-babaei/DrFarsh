@@ -1,7 +1,7 @@
 ﻿IRANYekan fonts are considered a proprietary software.
 To gain information about the laws regarding the use of these fonts, please visit www.fontiran.com 
 
-This set of fonts are used in this project under the license: (---)
+This set of fonts are used in this project under the license: (YFSHE7)
 
 '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 In case you use this set of fonts in a software product, write the license code in the specified place and place this file next to the fonts.
@@ -11,5 +11,5 @@ In case you use this set of fonts in a software product, write the license code 
 www.fontiran.com 
 مراجعه نماييد 
 اين مجموعه فونت تحت اجازه نامه 
-(---)
+(YFSHE7)
 در اين پروژه استفاده می شود
