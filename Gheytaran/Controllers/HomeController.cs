@@ -803,6 +803,7 @@ namespace Gheytaran.Controllers
             if (!orderHasDetail)
             {
                 db.Remove(order);
+                _memoryCache.Remove("cartId");
                 HttpContext.Request.Cookies.TryGetValue("parsmvcBasket", out string cookie);
                 if (!string.IsNullOrEmpty(cookie))
                 {
@@ -877,6 +878,7 @@ namespace Gheytaran.Controllers
             if (!orderHasDetail)
             {
                 db.Remove(order);
+                _memoryCache.Remove("cartId");
                 HttpContext.Request.Cookies.TryGetValue("parsmvcBasket", out string cookie);
                 if (!string.IsNullOrEmpty(cookie))
                 {

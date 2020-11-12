@@ -577,7 +577,8 @@ namespace Gheytaran.Controllers
                 Email = user.Email,
                 NationalId = user.NationalId,
                 Birth = user.Birth,
-                Gender = user.Gender
+                Gender = user.Gender,
+                PhoneNumber = user.PhoneNumber
             }).SingleAsync();
 
             return View(new UserProfileViewModel { LatestOrder = latestOrders, UserInformation = userInfo, WishlistInfo = wishlist });
