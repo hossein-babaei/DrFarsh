@@ -102,6 +102,22 @@
         </div>
         <div>
             <div class="box">
+                <div class="uk-grid-small" uk-grid>
+                    <div class="uk-width-1-1">
+                        <label asp-for="MetaTitle" class="uk-form-label"></label>
+                        <input asp-for="MetaTitle" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="MetaTitle" class="uk-text-danger"></span>
+                    </div>
+                    <div class="uk-width-1-1">
+                        <label asp-for="MetaDesc" class="uk-form-label"></label>
+                        <input asp-for="MetaDesc" class="uk-input uk-border-rounded" />
+                        <span asp-validation-for="MetaDesc" class="uk-text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="box">
                 <label asp-for="PageContent" class="uk-form-label"></label>
                 <textarea asp-for="PageContent" class="uk-input uk-border-rounded"></textarea>
                 <span asp-validation-for="PageContent" class="uk-text-danger"></span>

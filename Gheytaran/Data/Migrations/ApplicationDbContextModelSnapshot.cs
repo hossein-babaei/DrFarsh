@@ -289,6 +289,11 @@ namespace Gheytaran.Data.Migrations
                         .HasColumnType("nvarchar(256)")
                         .HasMaxLength(256);
 
+                    b.Property<string>("MetaTitle")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(256)")
+                        .HasMaxLength(256);
+
                     b.Property<string>("Text")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -375,6 +380,14 @@ namespace Gheytaran.Data.Migrations
 
                     b.Property<bool>("IsLastNode")
                         .HasColumnType("bit");
+
+                    b.Property<string>("MetaDesc")
+                        .HasColumnType("nvarchar(256)")
+                        .HasMaxLength(256);
+
+                    b.Property<string>("MetaTitle")
+                        .HasColumnType("nvarchar(256)")
+                        .HasMaxLength(256);
 
                     b.Property<string>("Name")
                         .IsRequired()

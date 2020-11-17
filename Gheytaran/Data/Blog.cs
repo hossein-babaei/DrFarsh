@@ -33,6 +33,11 @@ namespace Gheytaran.Data
         [Display(Name = "بازدید")]
         public int ViewCount { get; set; } = 0;
 
+        [Display(Name = "عنوان متا")]
+        [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
+        [StringLength(256, MinimumLength = 30, ErrorMessage = "{0} باید بین {2} تا {1} کاراکتر باشد.")]
+        public string MetaTitle { get; set; }
+
         [Display(Name = "توضیحات متا")]
         [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
         [StringLength(256, MinimumLength = 50, ErrorMessage = "{0} باید بین {2} تا {1} کاراکتر باشد.")]

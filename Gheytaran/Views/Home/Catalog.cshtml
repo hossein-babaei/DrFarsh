@@ -14,8 +14,8 @@
     var maxPrice = (double)ViewData["maxPrice"];
 }
 @section Meta{
-    <title>لیست کالا ها در دسته @cat.Name</title>
-    <meta name="description" content="@cat.Name لیست کالا ها در دسته @cat.Name - فروشگاه اینترنتی دکتر فرش" />
+    <title>@cat.MetaTitle</title>
+    <meta name="description" content="@cat.MetaDesc" />
 }
 @section Links{
     <link href="~/css/pagedlist.min.css" rel="stylesheet" asp-append-version="true" />

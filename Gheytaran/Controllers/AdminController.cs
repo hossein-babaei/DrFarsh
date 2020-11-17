@@ -672,6 +672,7 @@ namespace Gheytaran.Controllers
                             {
                                 Description = vm.Description,
                                 MetaDesc = vm.MetaDesc,
+                                MetaTitle = vm.MetaTitle,
                                 Text = vm.Text,
                                 Title = vm.Title,
                                 Image = fileName,
@@ -1280,6 +1281,8 @@ namespace Gheytaran.Controllers
                 cat.Route = c.Route;
                 cat.IsActive = c.IsActive;
                 cat.PageContent = c.PageContent;
+                cat.MetaTitle = c.MetaTitle;
+                cat.MetaDesc = c.MetaDesc;
 
                 if (img != null)
                 {

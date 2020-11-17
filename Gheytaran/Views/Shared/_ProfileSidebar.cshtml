@@ -62,6 +62,9 @@
                     <li @if (page == 5) { <text> class="active" </text> }>
                         <a asp-action="Wishlist" asp-controller="Profile"><i class="uk-margin-left far fa-star"></i>لیست علاقه مندی ها</a>
                     </li>
+                    <li>
+                        <a asp-action="Cart" asp-controller="Home"><i class="uk-margin-left fas fa-shopping-cart"></i>مشاهده سبد خرید</a>
+                    </li>
                 </ul>
             </div>
         </div>
@@ -84,6 +87,9 @@
             </li>
             <li @if (page == 5) { <text> class="active" </text> }>
                 <a asp-action="Wishlist" asp-controller="Profile"><i class="uk-margin-left far fa-star"></i>لیست علاقه مندی ها</a>
+            </li>
+            <li>
+                <a asp-action="Cart" asp-controller="Home"><i class="uk-margin-left fas fa-shopping-cart"></i>مشاهده سبد خرید</a>
             </li>
         </ul>
     </div>
