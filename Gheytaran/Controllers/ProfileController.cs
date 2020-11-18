@@ -744,8 +744,8 @@ namespace Gheytaran.Controllers
             var userId = user.Id;
             var email = user.Email;
             var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-            var callbackUrl = Url.Page("/Profile/ConfirmEmail", pageHandler: null, values: new { userId = userId, code = code }, protocol: Request.Scheme);
-            await _emailSender.SendEmailAsync(email, "فعال سازی ایمیل در ملل بوک", $"کاربر گرامی، لطفا ایمیل خود را با <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>کلیک کردن این لینک</a> فعال نمائید.");
+            var callbackUrl = Url.Action("ConfirmEmail", "Profile", values: new { userId = userId, code = code }, protocol: Request.Scheme);
+            await _emailSender.SendEmailAsync(email, "فعال سازی ایمیل در دکتر فرش", $"کاربر گرامی، لطفا ایمیل خود را با <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>کلیک کردن این لینک</a> فعال نمائید.");
             TempData["msg"] = $"لینک فعال سازی ایمیل با موفقیت به آدرس ایمیل شما {email} ارسال شد. برای فعال سازی روی لینک موجود در ایمیل ارسالی ما کلیک نمائید. |success";
             return Redirect(Request.Headers["Referer"].ToString());
         }
