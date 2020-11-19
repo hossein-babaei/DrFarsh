@@ -18,7 +18,8 @@
         PaymentDone,
         Proccessing,
         Sent,
-        Completed
+        Completed,
+        Unverified
     }
 
     public enum PromoCodeType

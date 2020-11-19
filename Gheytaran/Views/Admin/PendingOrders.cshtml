@@ -1,0 +1,110 @@
+﻿@using X.PagedList
+@using X.PagedList.Mvc.Core
+
+@{
+    ViewData["pageId"] = 105;
+    ViewData["Title"] = "سفارشات معلق";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var data = ViewBag.data as IPagedList<Order>;
+    int i = 1;
+    int p = data.PageNumber;
+    if (p > 1)
+    {
+        i = (10 * p) - (10 - 1);
+    }
+}
+@section Links{
+    <link href="~/css/pagedlist.min.css" rel="stylesheet" />
+}
+@section Scripts{
+    <script>
+        function detail(id) {
+            $('#preloader').fadeIn();
+            $.post('@Url.Action("Order", "Admin")', { 'id': id }, function (r) {
+                $('#detail-modal').html(r);
+                UIkit.modal('#detail-modal').show();
+            }, 'html').then(function () {
+                $('#preloader').fadeOut();
+            });
+        }
+    </script>
+}
+<div class="uk-grid-collapse uk-child-width-1-1@s uk-margin-bottom" uk-grid>
+    <div class="uk-width-auto@m">
+        <ul class="uk-breadcrumb">
+            <li><a asp-action="Index" asp-controller="Admin">داشبورد</a></li>
+            <li><span>@ViewData["Title"] (@data.TotalItemCount)</span></li>
+        </ul>
+    </div>
+    <div class="uk-width-expand@m uk-flex uk-flex-left">
+        <a class="uk-button uk-button-danger" uk-toggle="#delete-modal"><i uk-icon="trash"></i></a>
+    </div>
+</div>
+<div id="append" class="box">
+    <div class="uk-overflow-auto">
+        <table class="uk-table uk-table-hover uk-table-divider uk-table-small uk-table-middle">
+            <thead>
+                <tr>
+                    <th>ردیف</th>
+                    <th>مشتری</th>
+                    <th>تاریخ ساخت سبد</th>
+                    <th>تاریخ آخرین بروزرسانی سبد</th>
+                    <th>تعداد کل کالا</th>
+                    <th>مبلغ کل (بدون تخفیف)</th>
+                    <th width="50">جزئیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in data)
+                {
+                    var pd = new PersianDateTime(item.CreateDate);
+                    var pd1 = new PersianDateTime(item.LastUpdate);
+                    <tr class="uk-text-center sm">
+                        <td>
+                            @i
+                        </td>
+                        @if (string.IsNullOrEmpty(item.UserId))
+                        {
+                            <td>کوکی</td>
+                        }
+                        else
+                        {
+                            <td>@item.ApplicationUser.PhoneNumber</td>
+                        }
+                        <td dir="ltr">
+                            @pd.ToShortDateString()<br />@pd.ToLongTimeString()
+                        </td>
+                        <td dir="ltr">
+                            @pd1.ToShortDateString()<br />@pd1.ToLongTimeString()
+                        </td>
+                        <td>@item.OrderDetails.Sum(a => a.Quantity)</td>
+                        <td>@item.OrderDetails.Sum(a => a.Price * a.Quantity).ToString("N0")</td>
+                        <td><a class="uk-button uk-button-primary uk-button-small" onclick="detail('@item.Id')"><i class="fas fa-eye"></i></a></td>
+                    </tr>
+                    i++;
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (data.PageCount > 1)
+    {
+        <div class="uk-text-center uk-width-1-1 uk-margin-top" dir="ltr">
+            @Html.PagedListPager(data, page => Url.Action("PendingOrders", new { pageNumber = page }))
+        </div>
+    }
+</div>
+<div id="detail-modal" class="uk-modal-container" uk-modal="bg-close: false"></div>
+<div id="delete-modal" class="uk-flex-top" uk-modal>
+    <div class="uk-modal-dialog uk-modal-body uk-text-center uk-margin-auto-vertical">
+        <form id="delete-form" method="post" asp-action="DeletePendingOrders" asp-controller="Admin">
+            <h4 class="uk-text-warning">با انجام این عملیات تمامی سبد های سفارش معلق مربوط به 30 روز گذشته و ماقبل آن (که دیگر قابل استفاده توسط مشتری نیستند) از پایگاه داده حذف خواهند شد.</h4>
+            <h5 class="uk-text-danger">این عملیات (در صورت وجود تعداد زیادی از سفارشات معلق) ممکن است زمان زیادی ببرد. لطفا در ساعات کم بازدید یا بدون بازدید سایت این عملیات را انجام دهید. از یک اینترنت بدون قطع و وصلی و پر سرعت استفاده نمایید و تا پایان عملیات مرورگر خود را نبندید در غیر این صورت سیستم دچار اسیب خواهد شد!</h5>
+            <h3>آیا از حذف سبد ها اطمینان دارید؟</h3>
+            <p class="uk-text-danger uk-text-bold">هشدار! این عملیات قابل بازگشت نیست</p>
+            <div class="uk-modal-footer uk-text-center">
+                <button class="uk-button uk-button-primary" onclick="$('#delete-form').submit()" type="button">بلی</button>
+                <button class="uk-button uk-button-danger uk-modal-close" type="button">خیر</button>
+            </div>
+        </form>
+    </div>
+</div>

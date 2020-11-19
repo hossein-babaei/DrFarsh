@@ -25,6 +25,10 @@
     {
         orderStatus = "ارسال شده";
     }
+    else if (Model.Status.Equals((byte)OrderStatus.Unverified))
+    {
+        orderStatus = "ناقص";
+    }
 
     var promoCode = new PromotionCode();
     if (Model.PromotionCodeId.HasValue)
@@ -273,13 +277,25 @@
                                         </div>
                                     }
                                     <hr />
-                                    <div class="uk-text-center">
-                                        <p>پرداختی <span>@Model.PaymentAmount.Value.ToString("N0")</span> تومان از طریق @Model.PaymentPortal.Title با شماره پیگیری <span>@Model.RefId</span></p>
-                                        @if (totalPrice + Model.PostPrice.Value != Model.PaymentAmount.Value)
-                                        {
-                                            <p class="no-margin">جمع کل تخفیف این خرید <span>@(((totalPrice + Model.PostPrice.Value) - Model.PaymentAmount.Value).ToString("N0"))</span>  تومان</p>
-                                        }
-                                    </div>
+                                    @if (Model.Status.Equals((byte)OrderStatus.Unverified))
+                                    {
+
+                                        <div class="uk-text-center">
+                                            <p>مبلغ قابل پرداخت <span>@Model.PaymentAmount.Value.ToString("N0")</span> تومان از طریق @Model.PaymentPortal.Title</p>
+                                            <p>شناسه پرداخت: @Model.AuthCode</p>
+                                            <p>کد خطا: @Model.RefId</p>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="uk-text-center">
+                                            <p>پرداختی <span>@Model.PaymentAmount.Value.ToString("N0")</span> تومان از طریق @Model.PaymentPortal.Title با شماره پیگیری <span>@Model.RefId</span></p>
+                                            @if (totalPrice + Model.PostPrice.Value != Model.PaymentAmount.Value)
+                                            {
+                                                <p class="no-margin">جمع کل تخفیف این خرید <span>@(((totalPrice + Model.PostPrice.Value) - Model.PaymentAmount.Value).ToString("N0"))</span>  تومان</p>
+                                            }
+                                        </div>
+                                    }
                                 </div>
                             </div>
                         </div>

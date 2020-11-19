@@ -47,7 +47,7 @@
             <li @if (param == 201) { <text> class="active" </text> }><a asp-action="Comment" asp-controller="Admin" asp-route-type="unconfirmed">در انتظار تایید</a></li>
         </ul>
     </li>
-    <li class="uk-parent @if (param == 100 || param == 101 || param == 102 || param == 103 || param == 104) { <text>uk-open</text> }">
+    <li class="uk-parent @if (param == 100 || param == 101 || param == 102 || param == 103 || param == 104 || param == 105) { <text>uk-open</text> }">
         <a><i class="uk-margin-left fas fa-shopping-cart"></i>سفارشات</a>
         <ul class="uk-nav-sub">
             <li @if (param == 100) { <text> class="active" </text> }><a asp-action="Search" asp-controller="Admin">جستجوی فاکتور</a></li>
@@ -55,6 +55,7 @@
             <li @if (param == 102) { <text> class="active" </text> }><a asp-action="Order" asp-controller="Admin" asp-route-status="@((byte)OrderStatus.Proccessing)">در صف آماده سازی</a></li>
             <li @if (param == 103) { <text> class="active" </text> }><a asp-action="Order" asp-controller="Admin" asp-route-status="@((byte)OrderStatus.Sent)">ارسال شده</a></li>
             <li @if (param == 104) { <text> class="active" </text> }><a asp-action="Order" asp-controller="Admin" asp-route-status="@((byte)OrderStatus.Completed)">تحویل شده</a></li>
+            <li @if (param == 105) { <text> class="active" </text> }><a asp-action="PendingOrders" asp-controller="Admin">سفارشات معلق</a></li>
         </ul>
     </li>
     <li class="uk-parent @if (param == 11 || param == 12 || param == 13 || param == 14 || param == 17) { <text>uk-open</text> }">

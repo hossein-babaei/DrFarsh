@@ -29,7 +29,14 @@
                 <h3 class="no-margin main-color uk-text-bold">
                     @if (result[1] == "nok")
                     {
-                        <span>@result[0]</span>
+                        <span class="uk-display-block">@result[0]</span>
+                        @if (ViewBag.statusCode != null)
+                        {
+                            <span class="uk-display-block">شناسه پرداخت: @ViewBag.authority</span>
+                            <span class="uk-display-block">کد خطا: @ViewBag.statusCode</span>
+                            <span class="uk-display-block">لطفا در صورت کسر وجه کد خطا به همراه شناسه پرداخت را یادداشت و از طریق تماس تلفنی پیگیری نمائید.</span>
+                            <span class="uk-display-block">برای مشاهده وضعیت سفارش خود به <a asp-action="Order" asp-controller="Profile">سفارش های من</a> در پنل کاربری خود مراجعه نمائید.</span>
+                        }
                     }
                     else
                     {

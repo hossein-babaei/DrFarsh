@@ -1326,6 +1326,29 @@ namespace Gheytaran.Controllers
                         }
                         else
                         {
+                            if (order.Status.Equals((byte)OrderStatus.Initial))
+                            {
+                                order.RefId = res.Status.ToString();
+                                order.Status = (byte)OrderStatus.Unverified;
+                                order.PaymentDate = DateTime.Now;
+                                db.Update(order);
+                                try
+                                {
+                                    await db.SaveChangesAsync();
+                                    HttpContext.Request.Cookies.TryGetValue("parsmvcBasket", out string cookie);
+                                    if (!string.IsNullOrEmpty(cookie))
+                                    {
+                                        HttpContext.Response.Cookies.Delete("parsmvcBasket");
+                                    }
+                                }
+                                catch (Exception)
+                                {
+                                    ViewData["result"] = $"خطای ارتباط با سرور رخ داده است. در صورت کسر وجه با فروشگاه تماس حاصل فرمائید. کد پیگیری: {authority.TrimStart('0')}|nok";
+                                }
+                                ViewBag.authority = authority.TrimStart('0');
+                                ViewBag.statusCode = res.Status;
+                            }
+
                             string err = "";
                             err = res.Status switch
                             {

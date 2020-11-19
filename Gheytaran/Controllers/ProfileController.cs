@@ -115,7 +115,7 @@ namespace Gheytaran.Controllers
                             }
                             else
                             {
-                                var userBasket = await db.Order.SingleOrDefaultAsync(a => a.UserId.Equals(user.Id) && a.CookieValue != cookie);
+                                var userBasket = await db.Order.SingleOrDefaultAsync(a => a.UserId.Equals(user.Id) && a.CookieValue != cookie && a.Status.Equals((byte)OrderStatus.Initial));
                                 if (userBasket != null)
                                 {
                                     if (userBasket.Status.Equals((byte)OrderStatus.Initial) && userBasket.LastUpdate < DateTime.Now.AddDays(-30))

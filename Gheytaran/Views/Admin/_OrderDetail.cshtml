@@ -31,6 +31,10 @@
     {
         orderStatus = "ارسال شده";
     }
+    else if (Model.Status.Equals((byte)OrderStatus.Unverified))
+    {
+        orderStatus = "ناقص";
+    }
     else
     {
         orderStatus = "سبد خرید";
@@ -42,7 +46,11 @@
         promoCode = Model.PromotionCode;
     }
 
-    var orderAdditionalInfo = Newtonsoft.Json.JsonConvert.DeserializeObject<OrderAdditionalInfoVM>(Model.AdditionalInfo);
+    var orderAdditionalInfo = new OrderAdditionalInfoVM();
+    if (!string.IsNullOrEmpty(Model.AdditionalInfo))
+    {
+        orderAdditionalInfo = Newtonsoft.Json.JsonConvert.DeserializeObject<OrderAdditionalInfoVM>(Model.AdditionalInfo);
+    }
 }
 <div class="uk-modal-dialog">
     <button class="uk-modal-close-full uk-close-large uk-border-circle uk-padding-small" style="background:#f00; color:#fff; border:1px solid #fff; margin: 4px 0 0 10px" type="button" uk-close></button>
@@ -201,13 +209,24 @@
                                         </div>
                                     }
                                     <hr />
-                                    <div class="uk-text-center">
-                                        <p>پرداختی <span>@Model.PaymentAmount.Value.ToString("N0")</span> تومان از طریق @Model.PaymentPortal.Title با شماره پیگیری <span>@Model.RefId</span></p>
-                                        @if (totalPrice != Model.PaymentAmount.Value)
-                                        {
-                                            <p class="no-margin">جمع کل تخفیف این خرید <span>@((totalPrice - Model.PaymentAmount.Value).ToString("N0"))</span>  تومان</p>
-                                        }
-                                    </div>
+                                    @if (Model.Status.Equals((byte)OrderStatus.Unverified))
+                                    {
+                                        <div class="uk-text-center">
+                                            <p>مبلغ قابل پرداخت <span>@Model.PaymentAmount.Value.ToString("N0")</span> تومان از طریق @Model.PaymentPortal.Title</p>
+                                            <p>شناسه پرداخت: @Model.AuthCode</p>
+                                            <p>کد خطا: @Model.RefId</p>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="uk-text-center">
+                                            <p>پرداختی <span>@Model.PaymentAmount.Value.ToString("N0")</span> تومان از طریق @Model.PaymentPortal.Title با شماره پیگیری <span>@Model.RefId</span></p>
+                                            @if (totalPrice != Model.PaymentAmount.Value)
+                                            {
+                                                <p class="no-margin">جمع کل تخفیف این خرید <span>@((totalPrice - Model.PaymentAmount.Value).ToString("N0"))</span>  تومان</p>
+                                            }
+                                        </div>
+                                    }
                                 </div>
                             </div>
                         </div>

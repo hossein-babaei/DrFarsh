@@ -2656,11 +2656,20 @@ namespace Gheytaran.Controllers
             return Redirect(Request.Headers["Referer"].ToString());
         }
 
+        public async Task<IActionResult> PendingOrders(int? pageNumber)
+        {
+            var data = db.Order.Where(a => a.Status.Equals((byte)OrderStatus.Initial));
+            var pageNum = pageNumber ?? 1;
+            var onePageOfData = await data.OrderBy(a => a.LastUpdate).ToPagedListAsync(pageNum, 10);
+            ViewBag.data = onePageOfData;
+            return View();
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeletePendingOrders()
         {
-            var orders = await db.Order.Where(a => a.Status.Equals((byte)OrderStatus.Initial) && a.CreateDate < DateTime.Now.AddDays(-30)).ToListAsync();
+            var orders = await db.Order.Where(a => a.Status.Equals((byte)OrderStatus.Initial) && a.LastUpdate < DateTime.Now.AddDays(-30)).ToListAsync();
             if (orders.Count > 0)
             {
                 db.RemoveRange(orders.AsEnumerable());
