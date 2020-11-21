@@ -59,6 +59,12 @@ namespace Gheytaran.Controllers
         #region Authentication
         public async Task<IActionResult> Logout(string returnUrl = null)
         {
+            HttpContext.Request.Cookies.TryGetValue("parsmvcBasket", out string cookie);
+            if (!string.IsNullOrEmpty(cookie))
+            {
+                HttpContext.Response.Cookies.Delete("parsmvcBasket");
+            }
+
             await _signInManager.SignOutAsync();
 
             TempData["msg"] = "با موفقیت از سیستم خارج شدید. |success";

@@ -20,6 +20,27 @@
         @if (Model != null) {
             <text>var orderId = '@Model.Id';</text>
         }
+        function removeItem(t) {
+            $.ajax({
+                type: 'POST',
+                url: '/home/remove-cart-item',
+                data: { 'id': $(t).data('id') },
+                dataType: 'html',
+                beforeSend: function () {
+                    $('#preloader').fadeIn();
+                },
+                success: function (r) {
+                    $('#append').html(r);
+                    $('#basket-quantity').text($('#cart-quantity-hidden2').val());
+                },
+                error: function (e) {
+                    UIkit.notification({ message: e.responseText, status: 'danger', pos: 'bottom-center', timeout: 15000 });
+                },
+                complete: function () {
+                    $('#preloader').fadeOut();
+                }
+            });
+        }
         function changeQuantity(id, type, stock, quantity) {
             if (quantity == 1 && type == 'minus') {
                 return false;
@@ -53,27 +74,6 @@
         $('.remove-btn').on('click', function () {
             removeItem(this);
         });
-        function removeItem(t) {
-            $.ajax({
-                type: 'POST',
-                url: '/home/remove-cart-item',
-                data: { 'id': $(t).data('id') },
-                dataType: 'html',
-                beforeSend: function () {
-                    $('#preloader').fadeIn();
-                },
-                success: function (r) {
-                    $('#append').html(r);
-                    $('#basket-quantity').text($('#cart-quantity-hidden2').val());
-                },
-                error: function (e) {
-                    UIkit.notification({ message: e.responseText, status: 'danger', pos: 'bottom-center', timeout: 15000 });
-                },
-                complete: function () {
-                    $('#preloader').fadeOut();
-                }
-            });
-        }
     </script>
 }
 <div class="uk-container uk-container-large">
