@@ -7,7 +7,7 @@
     var portals = (List<PaymentPortal>)ViewData["Portals"];
     List<OrderDetail> cartItems = cart.OrderDetails.ToList();
     var totalPrice = cartItems.Sum(a => a.Price * a.Quantity);
-    var discount = totalPrice * (cartItems.Sum(a => a.Price * a.Quantity * a.Discount) / totalPrice) / 100;
+    var discount = cartItems.Sum(a => a.DiscountAmount);
     var promoCode = new PromotionCode();
     if (cart.PromotionCodeId.HasValue)
     {

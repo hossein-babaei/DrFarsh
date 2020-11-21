@@ -105,7 +105,7 @@
             else
             {
                 var totalPrice = cartItems.Sum(a => a.Price * a.Quantity);
-                var discount = totalPrice * (cartItems.Sum(a => a.Price * a.Quantity * a.Discount) / totalPrice) / 100;
+                var discount = cartItems.Sum(a => a.DiscountAmount);
                 var promoCode = new PromotionCode();
                 if (Model.PromotionCodeId.HasValue)
                 {
@@ -175,9 +175,9 @@
                                                         <div class="uk-width-auto@s">
                                                             @if (item.Discount > 0)
                                                             {
-                                                                <div class="xs uk-text-muted uk-text-light">تخفیف @((item.Price * item.Quantity * item.Discount / 100).ToString("N0")) تومان</div>
+                                                                <div class="xs uk-text-muted uk-text-light">تخفیف @item.DiscountAmount.ToString("N0") تومان</div>
                                                             }
-                                                            <div class="main-color">@(((item.Price * item.Quantity) - (item.Price * item.Quantity * item.Discount / 100)).ToString("N0")) تومان</div>
+                                                            <div class="main-color">@(((item.Price * item.Quantity) - item.DiscountAmount).ToString("N0")) تومان</div>
                                                         </div>
                                                     </div>
                                                 </div>

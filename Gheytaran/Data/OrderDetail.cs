@@ -15,6 +15,8 @@ namespace Gheytaran.Data
 
         public int Discount { get; set; }
 
+        public double DiscountAmount { get; set; }
+
         [Required(ErrorMessage = "پر کردن {0} الزامی است.")]
         [StringLength(128, MinimumLength = 2, ErrorMessage = "{0} باید بین {2} تا {1} کاراکتر باشد.")]
         public string Size { get; set; }

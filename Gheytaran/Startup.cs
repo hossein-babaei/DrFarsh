@@ -18,6 +18,7 @@ using Jobs;
 using Quartz.Impl;
 using Quartz;
 using Quartz.Spi;
+using ZarinPalDriver;
 
 namespace Gheytaran
 {
@@ -86,6 +87,7 @@ namespace Gheytaran
             services.AddScoped<SMSSender>();
             services.AddScoped<IEmailSender, EmailSender>();
             services.AddWebMarkupMin().AddHtmlMinification(a => { a.MinificationSettings.RemoveHtmlComments = true; a.MinificationSettings.MinifyEmbeddedJsCode = true; });
+            services.AddZarinPalDriver();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

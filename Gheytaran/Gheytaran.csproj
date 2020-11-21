@@ -48,7 +48,7 @@
     <PackageReference Include="System.Drawing.Common" Version="4.7.0" />
     <PackageReference Include="WebMarkupMin.AspNetCore3" Version="2.8.11" />
     <PackageReference Include="X.PagedList.Mvc.Core" Version="8.0.7" />
-    <PackageReference Include="Zarinpal" Version="3.0.1" />
+    <PackageReference Include="ZarinPalDriver" Version="1.2.0" />
   </ItemGroup>
 
   <ItemGroup>

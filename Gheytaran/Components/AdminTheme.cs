@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Threading.Tasks;
 
-namespace BookWorld.Components
+namespace Gheytaran.Components
 {
     public class AdminTheme : ViewComponent
     {

@@ -73,7 +73,7 @@
 @if (Model != null)
 {
     var totalPrice = cartItems.Sum(a => a.Price * a.Quantity);
-    var discount = totalPrice * (cartItems.Sum(a => a.Price * a.Quantity * a.Discount) / totalPrice) / 100;
+    var discount = cartItems.Sum(a => a.DiscountAmount);
 
     <div class="cart-drop-foot">
         <div class="uk-grid-small uk-flex-middle" data-uk-grid>

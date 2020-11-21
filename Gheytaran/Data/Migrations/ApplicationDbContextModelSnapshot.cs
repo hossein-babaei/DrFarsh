@@ -885,6 +885,9 @@ namespace Gheytaran.Data.Migrations
                     b.Property<int>("Discount")
                         .HasColumnType("int");
 
+                    b.Property<double>("DiscountAmount")
+                        .HasColumnType("float");
+
                     b.Property<string>("OrderId")
                         .IsRequired()
                         .HasColumnType("nvarchar(50)")

@@ -16,8 +16,8 @@ using Microsoft.Extensions.Caching.Memory;
 using X.PagedList;
 using Microsoft.AspNetCore.Authorization;
 using Newtonsoft.Json;
-using ZarinPal.Class;
-using Dto.Payment;
+using ZarinPalDriver;
+using ZarinPalDriver.Models;
 
 namespace Gheytaran.Controllers
 {
@@ -29,9 +29,6 @@ namespace Gheytaran.Controllers
         private readonly IMemoryCache _memoryCache;
         private readonly UserManager<ApplicationUser> _userManager;
 
-        private readonly Payment _payment;
-        private readonly Authority _authority;
-        private readonly Transactions _transactions;
         private readonly Calculator _calculator = new Calculator();
 
         public HomeController(
@@ -46,11 +43,6 @@ namespace Gheytaran.Controllers
             _linkTools = linkTools;
             _memoryCache = memoryCache;
             _userManager = userManager;
-
-            var expose = new Expose();
-            _payment = expose.CreatePayment();
-            _authority = expose.CreateAuthority();
-            _transactions = expose.CreateTransactions();
         }
 
         public async Task<IActionResult> Index()
@@ -454,6 +446,7 @@ namespace Gheytaran.Controllers
                         else
                         {
                             basketItem.Quantity += 1;
+                            basketItem.DiscountAmount = basketItem.Price * basketItem.Quantity * basketItem.Discount / 100;
                             db.Update(basketItem);
                             try
                             {
@@ -472,6 +465,7 @@ namespace Gheytaran.Controllers
                         {
                             Quantity = 1,
                             Discount = productVariant.Discount,
+                            DiscountAmount = productVariant.Price * productVariant.Discount / 100,
                             OrderId = basket.Id,
                             Price = productVariant.Price,
                             ProductId = id.Value,
@@ -493,7 +487,7 @@ namespace Gheytaran.Controllers
 
                     //calc post price
                     var totalPrice = basket.OrderDetails.Sum(a => a.Price * a.Quantity);
-                    var discount = totalPrice * (basket.OrderDetails.Sum(a => a.Price * a.Quantity * a.Discount) / totalPrice) / 100;
+                    var discount = basket.OrderDetails.Sum(a => a.DiscountAmount);
 
                     basket.PostPrice = await CalcPostPrice(totalPrice, discount);
                     basket.LastUpdate = DateTime.Now;
@@ -516,6 +510,7 @@ namespace Gheytaran.Controllers
                     {
                         Quantity = 1,
                         Discount = productVariant.Discount,
+                        DiscountAmount = productVariant.Price * productVariant.Discount / 100,
                         OrderId = o.Id,
                         Price = productVariant.Price,
                         ProductId = id.Value,
@@ -531,7 +526,7 @@ namespace Gheytaran.Controllers
                         //calc post price
                         var b = await db.Order.FindAsync(o.Id);
                         var totalPrice = b.OrderDetails.Sum(a => a.Price * a.Quantity);
-                        var discount = totalPrice * (b.OrderDetails.Sum(a => a.Price * a.Quantity * a.Discount) / totalPrice) / 100;
+                        var discount = b.OrderDetails.Sum(a => a.DiscountAmount);
 
                         b.PostPrice = await CalcPostPrice(totalPrice, discount);
                         db.Update(b);
@@ -579,6 +574,7 @@ namespace Gheytaran.Controllers
                         else
                         {
                             basketItem.Quantity += 1;
+                            basketItem.DiscountAmount = basketItem.Price * basketItem.Quantity * basketItem.Discount / 100;
                             db.Update(basketItem);
                             try
                             {
@@ -597,6 +593,7 @@ namespace Gheytaran.Controllers
                         {
                             Quantity = 1,
                             Discount = productVariant.Discount,
+                            DiscountAmount = productVariant.Price * productVariant.Discount / 100,
                             OrderId = basket.Id,
                             Price = productVariant.Price,
                             ProductId = id.Value,
@@ -618,7 +615,7 @@ namespace Gheytaran.Controllers
 
                     //calc post price
                     var totalPrice = basket.OrderDetails.Sum(a => a.Price * a.Quantity);
-                    var discount = totalPrice * (basket.OrderDetails.Sum(a => a.Price * a.Quantity * a.Discount) / totalPrice) / 100;
+                    var discount = basket.OrderDetails.Sum(a => a.DiscountAmount);
 
                     basket.PostPrice = await CalcPostPrice(totalPrice, discount);
                     basket.LastUpdate = DateTime.Now;
@@ -641,6 +638,7 @@ namespace Gheytaran.Controllers
                         OrderId = o.Id,
                         Price = productVariant.Price,
                         Discount = productVariant.Discount,
+                        DiscountAmount = productVariant.Price * productVariant.Discount / 100,
                         ProductId = id.Value,
                         VariantId = variantId.Value,
                         Size = sizeTitle
@@ -655,7 +653,7 @@ namespace Gheytaran.Controllers
                         //calc post price
                         var b = await db.Order.FindAsync(o.Id);
                         var totalPrice = b.OrderDetails.Sum(a => a.Price * a.Quantity);
-                        var discount = totalPrice * (b.OrderDetails.Sum(a => a.Price * a.Quantity * a.Discount) / totalPrice) / 100;
+                        var discount = b.OrderDetails.Sum(a => a.DiscountAmount);
 
                         b.PostPrice = await CalcPostPrice(totalPrice, discount);
                         db.Update(b);
@@ -750,6 +748,7 @@ namespace Gheytaran.Controllers
                 {
                     orderDetail.Price = productVariant.Price;
                     orderDetail.Discount = productVariant.Discount;
+                    orderDetail.DiscountAmount = orderDetail.Price * orderDetail.Quantity * orderDetail.Discount / 100;
                     db.Update(orderDetail);
                 }
             }
@@ -768,12 +767,13 @@ namespace Gheytaran.Controllers
                 {
                     orderDetail.Price = productVariant.Price;
                     orderDetail.Discount = productVariant.Discount;
+                    orderDetail.DiscountAmount = orderDetail.Price * orderDetail.Quantity * orderDetail.Discount / 100;
                     db.Update(orderDetail);
                 }
             }
             //calc post price
             var totalPrice = order.OrderDetails.Sum(a => a.Price * a.Quantity);
-            var discount = totalPrice * (order.OrderDetails.Sum(a => a.Price * a.Quantity * a.Discount) / totalPrice) / 100;
+            var discount = order.OrderDetails.Sum(a => a.DiscountAmount);
 
             order.PostPrice = await CalcPostPrice(totalPrice, discount);
             db.Update(order);
@@ -814,7 +814,7 @@ namespace Gheytaran.Controllers
             {
                 //calc post price
                 var totalPrice = order.OrderDetails.Sum(a => a.Price * a.Quantity);
-                var discount = totalPrice * (order.OrderDetails.Sum(a => a.Price * a.Quantity * a.Discount) / totalPrice) / 100;
+                var discount = order.OrderDetails.Sum(a => a.DiscountAmount);
 
                 order.PostPrice = await CalcPostPrice(totalPrice, discount);
                 db.Update(order);
@@ -889,7 +889,7 @@ namespace Gheytaran.Controllers
             {
                 //calc post price
                 var totalPrice = order.OrderDetails.Sum(a => a.Price * a.Quantity);
-                var discount = totalPrice * (order.OrderDetails.Sum(a => a.Price * a.Quantity * a.Discount) / totalPrice) / 100;
+                var discount = order.OrderDetails.Sum(a => a.DiscountAmount);
 
                 order.PostPrice = await CalcPostPrice(totalPrice, discount);
                 db.Update(order);
@@ -944,7 +944,7 @@ namespace Gheytaran.Controllers
                     }
 
                     var totalPrice = cart.OrderDetails.Sum(a => a.Price * a.Quantity);
-                    var discount = totalPrice * (cart.OrderDetails.Sum(a => a.Price * a.Quantity * a.Discount) / totalPrice) / 100;
+                    var discount = cart.OrderDetails.Sum(a => a.DiscountAmount);
 
                     if (!cart.AddressId.HasValue || string.IsNullOrEmpty(cart.AdditionalInfo))
                     {
@@ -1039,7 +1039,7 @@ namespace Gheytaran.Controllers
             }
 
             var totalPrice = cart.OrderDetails.Sum(a => a.Price * a.Quantity);
-            var discount = totalPrice * (cart.OrderDetails.Sum(a => a.Price * a.Quantity * a.Discount) / totalPrice) / 100;
+            var discount = cart.OrderDetails.Sum(a => a.DiscountAmount);
             var total = totalPrice + cart.PostPrice.Value - discount;
 
             if (codeInfo.CartMinimum.HasValue)
@@ -1130,7 +1130,7 @@ namespace Gheytaran.Controllers
 
         [HttpPost]
         [Authorize]
-        public async Task<IActionResult> Payment([Bind("portal,address")] int portal, int address)
+        public async Task<IActionResult> Payment([Bind("portal,address")] int portal, int address, [FromServices] IZarinPalClient client)
         {
             var cache = _memoryCache.Get("cartId");
             if (cache != null)
@@ -1157,7 +1157,7 @@ namespace Gheytaran.Controllers
 
                     var price = order.OrderDetails.Sum(a => a.Price * a.Quantity);
 
-                    var discount = price * (order.OrderDetails.Sum(a => a.Price * a.Quantity * a.Discount) / price) / 100;
+                    var discount = order.OrderDetails.Sum(a => a.DiscountAmount);
 
                     var postPrice = order.PostPrice.Value;
 
@@ -1185,21 +1185,24 @@ namespace Gheytaran.Controllers
                         var callbackUrl = Url.Action("PaymentVerification", "Home", new { order.Id, portal });
                         var conf = await db.Config.AsNoTracking().Select(a => new { a.Domain, a.Tel, a.Email, a.ZarinpalMerchant, a.ZarinpalMode, a.ZarinpalUrl }).FirstAsync();
 
-                        var mode = ZarinPal.Class.Payment.Mode.sandbox;
+                        var mode = Mode.SandBox;
                         if (conf.ZarinpalMode)
-                            mode = ZarinPal.Class.Payment.Mode.zarinpal;
+                            mode = Mode.Operational;
 
-                        var res = await _payment.Request(new DtoRequest()
+                        var request = new PaymentRequest
                         {
-                            Mobile = conf.Tel,
-                            CallbackUrl = $"{conf.Domain}{callbackUrl}",
-                            Description = "پرداخت فاکتور دکتر فرش",
+                            MerchantId = conf.ZarinpalMerchant,
+                            Amount = Convert.ToDecimal(totalPrice * 10),
                             Email = conf.Email,
-                            Amount = Convert.ToInt32(totalPrice),
-                            MerchantId = conf.ZarinpalMerchant
-                        }, mode);
+                            Mobile = conf.Tel,
+                            Description = "پرداخت فاکتور دکتر فرش",
+                            CallbackUrl = $"{conf.Domain}{callbackUrl}",
+                            Mode = mode
+                        };
 
-                        if (res.Status == 100)
+                        var res = await client.SendAsync(request);
+
+                        if (res.Status == Status.Success)
                         {
                             order.AddressId = address;
                             order.PaymentPortalId = portal;
@@ -1217,27 +1220,7 @@ namespace Gheytaran.Controllers
                         }
                         else
                         {
-                            string err = "";
-                            err = res.Status switch
-                            {
-                                -1 => "اطلاعات ارسال شده ناقص است.",
-                                -2 => "IP و يا مرچنت كد پذيرنده صحيح نيست.",
-                                -3 => "با توجه به محدوديت هاي شاپرك امكان پرداخت با رقم درخواست شده ميسر نمي باشد.",
-                                -4 => "سطح تاييد پذيرنده پايين تر از سطح نقره اي است.",
-                                -11 => "درخواست مورد نظر يافت نشد.",
-                                -12 => "امكان ويرايش درخواست ميسر نمي باشد.",
-                                -21 => "هيچ نوع عمليات مالي براي اين تراكنش يافت نشد.",
-                                -22 => "تراكنش نا موفق ميباشد.",
-                                -33 => "رقم تراكنش با رقم پرداخت شده مطابقت ندارد.",
-                                -34 => "سقف تقسيم تراكنش از لحاظ تعداد يا رقم عبور نموده است.",
-                                -40 => "اجازه دسترسي به متد مربوطه وجود ندارد.",
-                                -41 => "اطلاعات ارسال شده مربوط به AdditionalData غيرمعتبر مي باشد.",
-                                -42 => "مدت زمان معتبر طول عمر شناسه پرداخت بايد بين 30 دقيه تا 45 روز مي باشد.",
-                                -54 => "درخواست مورد نظر آرشيو شده است.",
-                                -101 => "عمليات پرداخت موفق بوده و قبلا PaymentVerification تراكنش انجام شده است.",
-                                _ => "خطای تعریف نشده رخ داده است.",
-                            };
-                            TempData["msg"] = $"{err} |danger";
+                            TempData["msg"] = $"{res.Status.Message}. کد خطا: {res.Status.Code} |danger";
                             return RedirectToAction("Cart");
                         }
                     }
@@ -1261,7 +1244,7 @@ namespace Gheytaran.Controllers
         }
 
         [Route("{action:slugify}/{id}/{portal}")]
-        public async Task<IActionResult> PaymentVerification(string id, int portal)
+        public async Task<IActionResult> PaymentVerification(string id, int portal, [FromServices] IZarinPalClient client)
         {
             var portals = await db.PaymentPortal.AsNoTracking().Where(a => a.Status).ToListAsync();
 
@@ -1276,25 +1259,28 @@ namespace Gheytaran.Controllers
                     {
                         var config = await db.Config.FirstAsync();
 
-                        var mode = ZarinPal.Class.Payment.Mode.sandbox;
+                        var mode = Mode.SandBox;
                         if (config.ZarinpalMode)
-                            mode = ZarinPal.Class.Payment.Mode.zarinpal;
+                            mode = Mode.Operational;
 
-                        var res = await _payment.Verification(new DtoVerification
+                        var request = new VerificationRequest
                         {
-                            Amount = Convert.ToInt32(order.PaymentAmount.Value),
                             MerchantId = config.ZarinpalMerchant,
-                            Authority = authority
-                        }, mode);
+                            Amount = Convert.ToDecimal(order.PaymentAmount.Value * 10),
+                            Authority = authority,
+                            Mode = mode
+                        };
 
-                        if (res.Status == 100)
+                        var res = await client.SendAsync(request);
+
+                        if (res.Status == Status.Success)
                         {
                             //generating order number
                             order.Number = config.OrderNumber.ToString();
                             config.OrderNumber = config.OrderNumber + 1;
                             db.Update(config);
                             //end 
-                            order.RefId = res.RefId.ToString();
+                            order.RefId = res.ReferenceId;
                             order.PaymentDate = DateTime.Now;
                             order.Status = (byte)OrderStatus.PaymentDone;
                             db.Update(order);
@@ -1328,7 +1314,7 @@ namespace Gheytaran.Controllers
                         {
                             if (order.Status.Equals((byte)OrderStatus.Initial))
                             {
-                                order.RefId = res.Status.ToString();
+                                order.RefId = res.Status.Code.ToString();
                                 order.Status = (byte)OrderStatus.Unverified;
                                 order.PaymentDate = DateTime.Now;
                                 db.Update(order);
@@ -1346,30 +1332,10 @@ namespace Gheytaran.Controllers
                                     ViewData["result"] = $"خطای ارتباط با سرور رخ داده است. در صورت کسر وجه با فروشگاه تماس حاصل فرمائید. کد پیگیری: {authority.TrimStart('0')}|nok";
                                 }
                                 ViewBag.authority = authority.TrimStart('0');
-                                ViewBag.statusCode = res.Status;
+                                ViewBag.statusCode = res.Status.Code;
                             }
 
-                            string err = "";
-                            err = res.Status switch
-                            {
-                                -1 => "اطلاعات ارسال شده ناقص است.",
-                                -2 => "IP و يا مرچنت كد پذيرنده صحيح نيست.",
-                                -3 => "با توجه به محدوديت هاي شاپرك امكان پرداخت با رقم درخواست شده ميسر نمي باشد.",
-                                -4 => "سطح تاييد پذيرنده پايين تر از سطح نقره اي است.",
-                                -11 => "درخواست مورد نظر يافت نشد.",
-                                -12 => "امكان ويرايش درخواست ميسر نمي باشد.",
-                                -21 => "هيچ نوع عمليات مالي براي اين تراكنش يافت نشد.",
-                                -22 => "تراكنش نا موفق ميباشد.",
-                                -33 => "رقم تراكنش با رقم پرداخت شده مطابقت ندارد.",
-                                -34 => "سقف تقسيم تراكنش از لحاظ تعداد يا رقم عبور نموده است.",
-                                -40 => "اجازه دسترسي به متد مربوطه وجود ندارد.",
-                                -41 => "اطلاعات ارسال شده مربوط به AdditionalData غيرمعتبر مي باشد.",
-                                -42 => "مدت زمان معتبر طول عمر شناسه پرداخت بايد بين 30 دقيه تا 45 روز مي باشد.",
-                                -54 => "درخواست مورد نظر آرشيو شده است.",
-                                -101 => "عمليات پرداخت موفق بوده و قبلا PaymentVerification تراكنش انجام شده است.",
-                                _ => "خطای تعریف نشده رخ داده است.",
-                            };
-                            ViewData["result"] = $"{err}|nok";
+                            ViewData["result"] = $"{res.Status.Message}|nok";
                         }
                         return View();
                     }
@@ -2093,11 +2059,13 @@ namespace Gheytaran.Controllers
                     if (product.Price != item.Price)
                     {
                         item.Price = product.Price;
+                        item.DiscountAmount = item.Price * item.Quantity * item.Discount / 100;
                         itemsToUpdate.Add(item);
                     }
                     if (product.Discount != item.Discount)
                     {
                         item.Discount = product.Discount;
+                        item.DiscountAmount = item.Price * item.Quantity * item.Discount / 100;
                         itemsToUpdate.Add(item);
                     }
                     if (product.Stock == 0)
@@ -2119,7 +2087,7 @@ namespace Gheytaran.Controllers
                 {
                     //calc post price
                     var totalPrice = order.OrderDetails.Sum(a => a.Price * a.Quantity);
-                    var discount = totalPrice * (order.OrderDetails.Sum(a => a.Price * a.Quantity * a.Discount) / totalPrice) / 100;
+                    var discount = order.OrderDetails.Sum(a => a.DiscountAmount);
 
                     order.PostPrice = await CalcPostPrice(totalPrice, discount);
                     order.LastUpdate = DateTime.Now;

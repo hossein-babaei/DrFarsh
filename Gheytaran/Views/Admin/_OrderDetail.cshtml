@@ -12,7 +12,7 @@
     {
         totalPrice = cartItems.Sum(a => a.Quantity * a.Price);
     }
-    var discount = totalPrice * (cartItems.Sum(a => a.Price * a.Quantity * a.Discount) / totalPrice) / 100;
+    var discount = cartItems.Sum(a => a.DiscountAmount);
 
     string orderStatus = "";
     if (Model.Status.Equals((byte)OrderStatus.Completed))
@@ -96,7 +96,7 @@
                                                 <span class="xs">درصد</span>
                                             </td>
                                             <td class="uk-text-bold">
-                                                <span>@(((item.Price * item.Quantity) - (item.Price * item.Quantity * item.Discount / 100)).ToString("N0"))</span>
+                                                <span>@(((item.Price * item.Quantity) - item.DiscountAmount).ToString("N0"))</span>
                                                 <span class="xs">تومان</span>
                                             </td>
                                         </tr>
