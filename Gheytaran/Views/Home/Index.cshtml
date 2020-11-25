@@ -23,7 +23,6 @@
         <script src="~/lib/swiper/js/swiper.min.js"></script>
         <script src="~/js/home.min.js" asp-append-version="true"></script>
     </environment>
-    <script defer src="~/lib/uikit/js/components/parallax.min.js"></script>
 }
 <div class="uk-grid-medium uk-child-width-1-1" data-uk-grid>
 
@@ -341,9 +340,12 @@
                     {
                         string encodedTitle = _linkTools.EncodePersianLink(item.Title.Trim());
                         <div>
-                            <a asp-action="BlogDetail" asp-route-id="@item.Id" asp-route-title="@encodedTitle" class="item uk-box-shadow-small uk-box-shadow-hover-medium uk-background-center-center" data-uk-parallax="bgy: -100; sepia: 20;" style="background-image: url(/img/blog/@item.Image)">
-                                <div class="date uk-border-rounded sm">@(new PersianDateTime(item.Date).ToString("d MMMM yyyy"))</div>
-                                <h5 class="uk-tex-bold">@item.Title</h5>
+                            <a asp-action="BlogDetail" asp-route-id="@item.Id" asp-route-title="@encodedTitle" class="item uk-box-shadow-small uk-box-shadow-hover-medium uk-position-relative">
+                                <img alt="@item.Title" data-src="https://drfarsh.com/img/blog/@item.Image" data-uk-img="" />
+                                <div class="uk-position-absolute uk-position-center uk-padding-small">
+                                    <div class="date uk-border-rounded sm">@(new PersianDateTime(item.Date).ToString("d MMMM yyyy"))</div>
+                                    <h5 class="uk-tex-bold">@item.Title</h5>
+                                </div>
                             </a>
                         </div>
                     }

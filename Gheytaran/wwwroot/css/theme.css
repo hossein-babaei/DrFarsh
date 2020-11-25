@@ -751,9 +751,12 @@ iframe {
 #blog .item {
     border-radius: 10px;
     overflow: hidden;
-    padding: 70px 20px;
     display: block
 }
+
+    #blog .item .uk-position-center {
+        width: 100%
+    }
 
 #blog .date {
     padding: 5px 15px;
