@@ -20,12 +20,22 @@ namespace Gheytaran.Components
             _userManager = userManager;
         }
 
-        public async Task<IViewComponentResult> InvokeAsync(string where, bool mobileView)
+        public async Task<IViewComponentResult> InvokeAsync(string where)
         {
             if (where.Equals("social-bar"))
             {
-                ViewBag.view = mobileView;
                 return View("SocialBar", await _context.Config.AsNoTracking().Select(a => new SocialBarVM
+                {
+                    Instagram = a.Instagram,
+                    Tel = a.Tel,
+                    Telegram = a.Telegram,
+                    Twitter = a.Twitter,
+                    Whatsapp = a.Whatsapp
+                }).FirstAsync());
+            }
+            else if (where.Equals("social-bar-bottom"))
+            {
+                return View("SocialBarBottom", await _context.Config.AsNoTracking().Select(a => new SocialBarVM
                 {
                     Instagram = a.Instagram,
                     Tel = a.Tel,

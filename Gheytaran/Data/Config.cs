@@ -138,13 +138,13 @@ namespace Gheytaran.Data
         public string FooterText { get; set; }
 
         [Display(Name = "شماره سفارش")]
-        public int OrderNumber { get; set; } = 10000;
+        public int OrderNumber { get; set; }
 
         [Display(Name = "محدودیت ارسال رایگان سبد")]
-        public double FreeShippingLimit { get; set; } = 200000;
+        public double FreeShippingLimit { get; set; }
 
         [Display(Name = "هزینه ارسال")]
-        public double ShippingPrice { get; set; } = 10000;
+        public double ShippingPrice { get; set; }
 
         [Display(Name = "بازه زمانی ارسال")]
         [StringLength(128, MinimumLength = 3, ErrorMessage = "{0} باید بین {2} تا {1} کاراکتر باشد.")]

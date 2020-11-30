@@ -30,7 +30,7 @@
 </head>
 <body>
     <header>
-        @await Component.InvokeAsync("MainLayout", new { where = "social-bar", mobileView = false })
+        @await Component.InvokeAsync("MainLayout", new { where = "social-bar" })
         <div class="header uk-box-shadow-small" @if ((bool)ViewData["Panel"] == false) { <text> data-uk-sticky="show-on-up:true; offset:0; animation: uk-animation-fade" </text> }>
             <div class="uk-container uk-container-expand">
                 <div class="uk-navbar uk-navbar-container">
@@ -104,7 +104,7 @@
             @await Component.InvokeAsync("MainLayout", new { where = "footer" })
         </div>
         <div>
-            @await Component.InvokeAsync("MainLayout", new { where = "social-bar", mobileView = true })
+            @await Component.InvokeAsync("MainLayout", new { where = "social-bar-bottom" })
         </div>
     </footer>
 
