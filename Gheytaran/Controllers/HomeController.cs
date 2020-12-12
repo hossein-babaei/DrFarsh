@@ -115,7 +115,7 @@ namespace Gheytaran.Controllers
                     Id = a.Id,
                     Image = a.Image,
                     Title = a.Title
-                }).ToListAsync(),
+                }).Take(4).ToListAsync(),
                 MainSlider = await db.MainSlider.AsNoTracking().Where(a => a.Date.AddDays(a.Expire.Value) > DateTime.Now).OrderBy(a => a.Sort).ToListAsync()
             });
         }

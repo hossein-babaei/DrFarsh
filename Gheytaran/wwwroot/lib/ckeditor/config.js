@@ -6,5 +6,5 @@
 CKEDITOR.editorConfig = function( config ) {
 	config.contentsLangDirection = 'rtl';
     config.language = 'fa';
-    config.filebrowserImageUploadUrl = 'ck-editor';
+    config.filebrowserImageUploadUrl = 'https://drfarsh.com/admin/ck-editor';
 };
