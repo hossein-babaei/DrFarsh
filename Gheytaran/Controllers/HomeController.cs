@@ -49,12 +49,12 @@ namespace Gheytaran.Controllers
         {
             var config = await db.Config.AsNoTracking().Select(a => new { a.HomeTitle, a.HomeMetaDesc, a.HomeActiveSliderCategoryId, a.Domain }).FirstAsync();
 
-            var specials = await db.ProductVariant.AsNoTracking().OrderByDescending(a => a.Discount).Select(a => a.ProductId).Distinct().Take(10).ToListAsync();
             var specialDiscount = await (from a in db.Product
                                          let b = db.ProductVariant.Where(bb => bb.ProductId.Equals(a.Id)).OrderByDescending(a => a.Discount).FirstOrDefault()
                                          where b != null
                                          join c in db.Size on b.SizeId equals c.Id
-                                         where specials.Contains(a.Id) && !string.IsNullOrEmpty(a.Picture) && a.ProductVariants.Any() && a.ProductAttrs.Any()
+                                         where !string.IsNullOrEmpty(a.Picture) && a.ProductVariants.Any() && a.ProductAttrs.Any()
+                                         orderby b.Discount descending
                                          select new HomeProductV2VM
                                          {
                                              Id = a.Id,
@@ -63,7 +63,7 @@ namespace Gheytaran.Controllers
                                              LastUpdate = a.LastUpdate,
                                              Size = c.Title,
                                              Variants = b
-                                         }).AsNoTracking().OrderByDescending(a => a.Variants.Discount).ToListAsync();
+                                         }).AsNoTracking().Take(9).ToListAsync();
 
             var mostSales = await (from a in db.Product
                                    join b in db.ProductVariant on a.Id equals b.ProductId
@@ -1671,8 +1671,11 @@ namespace Gheytaran.Controllers
             var data = from a in db.Product
                        join b in db.ProductVariant on a.Id equals b.ProductId
                        join c in db.Size on b.SizeId equals c.Id
-                       where !string.IsNullOrEmpty(a.Picture) && a.ProductVariants.Any() && a.ProductAttrs.Any() && min.Value <= b.DiscountedPrice && max.Value >= b.DiscountedPrice
+                       where !string.IsNullOrEmpty(a.Picture) && a.ProductVariants.Any() && a.ProductAttrs.Any()
                        select new { a, b, c.Title };
+
+            if (min.HasValue && max.HasValue)
+                data = data.Where(a => min.Value <= a.b.DiscountedPrice && max.Value >= a.b.DiscountedPrice);
 
             if (key.Equals("latest-product"))
             {
