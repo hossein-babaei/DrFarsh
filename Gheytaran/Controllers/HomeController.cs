@@ -50,11 +50,9 @@ namespace Gheytaran.Controllers
             var config = await db.Config.AsNoTracking().Select(a => new { a.HomeTitle, a.HomeMetaDesc, a.HomeActiveSliderCategoryId, a.Domain }).FirstAsync();
 
             var specialDiscount = await (from a in db.Product
-                                         let b = db.ProductVariant.Where(bb => bb.ProductId.Equals(a.Id)).OrderByDescending(a => a.Discount).FirstOrDefault()
-                                         where b != null
+                                         join b in db.ProductVariant on a.Id equals b.ProductId
                                          join c in db.Size on b.SizeId equals c.Id
-                                         where !string.IsNullOrEmpty(a.Picture) && a.ProductVariants.Any() && a.ProductAttrs.Any()
-                                         orderby b.Discount descending
+                                         where !string.IsNullOrEmpty(a.Picture) && a.ProductVariants.Any() && a.ProductAttrs.Any() && b.Stock > 0
                                          select new HomeProductV2VM
                                          {
                                              Id = a.Id,
@@ -63,7 +61,7 @@ namespace Gheytaran.Controllers
                                              LastUpdate = a.LastUpdate,
                                              Size = c.Title,
                                              Variants = b
-                                         }).AsNoTracking().Take(9).ToListAsync();
+                                         }).AsNoTracking().OrderByDescending(a => a.Variants.Discount).Take(9).ToListAsync();
 
             var mostSales = await (from a in db.Product
                                    join b in db.ProductVariant on a.Id equals b.ProductId
@@ -1397,12 +1395,12 @@ namespace Gheytaran.Controllers
 
                 data = sort switch
                 {
-                    "popular" => data.OrderByDescending(a => a.a.ViewCount),
-                    "recent" => data.OrderByDescending(a => a.a.LastUpdate),
-                    "off" => data.OrderByDescending(a => a.b.Discount),
-                    "priceAsc" => data.OrderBy(a => a.b.DiscountedPrice),
-                    "priceDesc" => data.OrderByDescending(a => a.b.DiscountedPrice),
-                    _ => data.OrderBy(a => a.b.DiscountedPrice)
+                    "popular" => data.OrderByDescending(a => a.b.Stock).ThenByDescending(a => a.a.ViewCount),
+                    "recent" => data.OrderByDescending(a => a.b.Stock).ThenByDescending(a => a.a.LastUpdate),
+                    "off" => data.OrderByDescending(a => a.b.Stock).ThenByDescending(a => a.b.Discount),
+                    "priceAsc" => data.OrderByDescending(a => a.b.Stock).ThenBy(a => a.b.DiscountedPrice),
+                    "priceDesc" => data.OrderByDescending(a => a.b.Stock).ThenByDescending(a => a.b.DiscountedPrice),
+                    _ => data.OrderByDescending(a => a.b.Stock).ThenBy(a => a.b.DiscountedPrice)
                 };
 
                 var pageNum = p ?? 1;
@@ -1451,7 +1449,6 @@ namespace Gheytaran.Controllers
                            join b in db.ProductVariant on a.Id equals b.ProductId
                            join c in db.Size on b.SizeId equals c.Id
                            where !string.IsNullOrEmpty(a.Picture) && a.ProductVariants.Any() && a.ProductAttrs.Any() && (a.Title.Contains(q) || a.Subtitle.Contains(q))
-                           orderby b.DiscountedPrice ascending
                            select new HomeProductVM
                            {
                                Id = a.Id,
@@ -1465,7 +1462,7 @@ namespace Gheytaran.Controllers
                                DiscountedPrice = b.DiscountedPrice
                            };
                 var pageNum = p ?? 1;
-                var onePageOfData = await data.ToPagedListAsync(pageNum, 20);
+                var onePageOfData = await data.OrderByDescending(a => a.Stock).ThenByDescending(a => a.DiscountedPrice).ToPagedListAsync(pageNum, 20);
 
                 double maxPrice = 0;
                 if (onePageOfData.Any())
@@ -1566,12 +1563,12 @@ namespace Gheytaran.Controllers
 
                 data = sort switch
                 {
-                    "popular" => data.OrderByDescending(a => a.a.ViewCount),
-                    "recent" => data.OrderByDescending(a => a.a.LastUpdate),
-                    "off" => data.OrderByDescending(a => a.b.Discount),
-                    "priceAsc" => data.OrderBy(a => a.b.DiscountedPrice),
-                    "priceDesc" => data.OrderByDescending(a => a.b.DiscountedPrice),
-                    _ => data.OrderBy(a => a.b.DiscountedPrice)
+                    "popular" => data.OrderByDescending(a => a.b.Stock).ThenBy(a => a.a.ViewCount),
+                    "recent" => data.OrderByDescending(a => a.b.Stock).ThenBy(a => a.a.LastUpdate),
+                    "off" => data.OrderByDescending(a => a.b.Stock).ThenBy(a => a.b.Discount),
+                    "priceAsc" => data.OrderByDescending(a => a.b.Stock).ThenBy(a => a.b.DiscountedPrice),
+                    "priceDesc" => data.OrderByDescending(a => a.b.Stock).ThenByDescending(a => a.b.DiscountedPrice),
+                    _ => data.OrderByDescending(a => a.b.Stock).ThenBy(a => a.b.DiscountedPrice)
                 };
 
                 var pageNum = p ?? 1;
@@ -1628,7 +1625,6 @@ namespace Gheytaran.Controllers
                                            join b in db.ProductVariant on a.Id equals b.ProductId
                                            join c in db.Size on b.SizeId equals c.Id
                                            where !string.IsNullOrEmpty(a.Picture) && a.ProductVariants.Any() && a.ProductAttrs.Any() && a.CategoryId.Equals(category.Id)
-                                           orderby b.DiscountedPrice ascending
                                            select new HomeProductVM
                                            {
                                                Id = a.Id,
@@ -1640,7 +1636,7 @@ namespace Gheytaran.Controllers
                                                Price = b.Price,
                                                Stock = b.Stock,
                                                DiscountedPrice = b.DiscountedPrice
-                                           }).ToPagedListAsync(pageNum, 20);
+                                           }).OrderByDescending(a => a.Stock).ThenBy(a => a.DiscountedPrice).ToPagedListAsync(pageNum, 20);
                 ViewBag.data = onePageOfData;
 
                 ViewData["brands"] = await db.Brand.FromSqlRaw("select * from dbo.Brand where Status=1").AsNoTracking().OrderBy(a => a.Title).ToListAsync();
@@ -1679,22 +1675,22 @@ namespace Gheytaran.Controllers
 
             if (key.Equals("latest-product"))
             {
-                data = data.OrderByDescending(a => a.a.LastUpdate);
+                data = data.OrderByDescending(a => a.b.Stock).ThenByDescending(a => a.a.LastUpdate);
                 ViewBag.name = "محصولات جدید";
             }
             else if (key.Equals("popular"))
             {
-                data = data.OrderByDescending(a => a.a.ViewCount);
+                data = data.OrderByDescending(a => a.b.Stock).ThenByDescending(a => a.a.ViewCount);
                 ViewBag.name = "محصولات محبوب";
             }
             else if (key.Equals("most-sales"))
             {
-                data = data.OrderByDescending(a => a.b.SalesCount);
+                data = data.OrderByDescending(a => a.b.Stock).ThenByDescending(a => a.b.SalesCount);
                 ViewBag.name = "محصولات پرفروش";
             }
             else if (key.Equals("special-off"))
             {
-                data = data.OrderByDescending(a => a.b.Discount);
+                data = data.OrderByDescending(a => a.b.Stock).ThenByDescending(a => a.b.Discount);
                 ViewBag.name = "تخفیف ویژه";
             }
             else
@@ -1703,7 +1699,7 @@ namespace Gheytaran.Controllers
                 if (tag != null)
                 {
                     var productIds = await db.ProductTag.FromSqlInterpolated($"select * from dbo.ProductTag where TagId={tag.Id}").AsNoTracking().Select(a => a.ProductId).ToListAsync();
-                    data = data.Where(a => productIds.Contains(a.a.Id)).OrderBy(a => a.b.DiscountedPrice);
+                    data = data.Where(a => productIds.Contains(a.a.Id)).OrderByDescending(a => a.b.Stock).ThenBy(a => a.b.DiscountedPrice);
                     ViewBag.name = tag.Name;
                 }
                 else
@@ -1733,12 +1729,12 @@ namespace Gheytaran.Controllers
                 {
                     data = sort switch
                     {
-                        "popular" => data.OrderByDescending(a => a.a.ViewCount),
-                        "recent" => data.OrderByDescending(a => a.a.LastUpdate),
-                        "off" => data.OrderByDescending(a => a.b.Discount),
-                        "priceAsc" => data.OrderBy(a => a.b.DiscountedPrice),
-                        "priceDesc" => data.OrderByDescending(a => a.b.DiscountedPrice),
-                        _ => data.OrderBy(a => a.b.DiscountedPrice)
+                        "popular" => data.OrderByDescending(a => a.b.Stock).ThenBy(a => a.a.ViewCount),
+                        "recent" => data.OrderByDescending(a => a.b.Stock).ThenBy(a => a.a.LastUpdate),
+                        "off" => data.OrderByDescending(a => a.b.Stock).ThenBy(a => a.b.Discount),
+                        "priceAsc" => data.OrderByDescending(a => a.b.Stock).ThenBy(a => a.b.DiscountedPrice),
+                        "priceDesc" => data.OrderByDescending(a => a.b.Stock).ThenByDescending(a => a.b.DiscountedPrice),
+                        _ => data.OrderByDescending(a => a.b.Stock).ThenBy(a => a.b.DiscountedPrice)
                     };
                 }
 
